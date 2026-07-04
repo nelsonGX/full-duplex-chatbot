@@ -70,14 +70,15 @@ class CartesiaTTS(TTSProvider):
         client = AsyncCartesia(api_key=settings.cartesia_api_key)
         try:
             ws = await client.tts.websocket()
-            async for out in ws.send(
+            stream = await ws.send(
                 model_id="sonic-3",
                 transcript=text,
                 voice={"id": settings.cartesia_voice_id},
                 output_format={"container": "raw", "encoding": "pcm_s16le",
                                "sample_rate": settings.output_sample_rate},
                 stream=True,
-            ):
+            )
+            async for out in stream:
                 audio = getattr(out, "audio", None)
                 if audio:
                     yield audio

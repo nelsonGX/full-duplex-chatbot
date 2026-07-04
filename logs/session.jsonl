@@ -510,3 +510,90 @@ HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 {"err": "No module named 'cartesia'", "event": "cartesia_sdk_missing", "mono_ns": 286313043050700, "level": "warning", "timestamp": "2026-07-04T11:39:30.549372Z"}
 {"state": "LISTENING", "event": "floor_state", "mono_ns": 286313043204600, "level": "info", "timestamp": "2026-07-04T11:39:30.549522Z"}
 {"hit_rate": 0.0, "p50_ms": NaN, "turns": 0, "event": "metrics_report", "mono_ns": 286332085162700, "level": "info", "timestamp": "2026-07-04T11:39:49.591485Z"}
+{"provider": "cartesia", "event": "tts_provider", "mono_ns": 286395778031900, "level": "info", "timestamp": "2026-07-04T11:40:53.284359Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 286407023551600, "level": "info", "timestamp": "2026-07-04T11:41:04.529875Z"}
+{"err": "No module named 'huggingface_hub'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 286407023925900, "level": "warning", "timestamp": "2026-07-04T11:41:04.530244Z"}
+{"sr": 16000, "frame_ms": 20, "event": "mic_started", "mono_ns": 286407054856100, "level": "info", "timestamp": "2026-07-04T11:41:04.561180Z"}
+{"vision": true, "wav": false, "event": "started", "mono_ns": 286407055009900, "level": "info", "timestamp": "2026-07-04T11:41:04.561326Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286407071741400, "level": "info", "timestamp": "2026-07-04T11:41:04.578062Z"}
+{"err": "No module named 'cv2'", "event": "vision_unavailable", "mono_ns": 286407072274500, "level": "warning", "timestamp": "2026-07-04T11:41:04.578593Z"}
+{"event": "aai_connected", "mono_ns": 286408014927000, "level": "info", "timestamp": "2026-07-04T11:41:05.521248Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 286426721999900, "level": "info", "timestamp": "2026-07-04T11:41:24.228321Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 181, "out_t": 43, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000396, "total_usd": 0.0004, "event": "token_usage", "mono_ns": 286430891166900, "level": "info", "timestamp": "2026-07-04T11:41:28.397488Z"}
+{"addressed": 0.6, "action": "respond", "reason": "Direct greeting and question asking if I can speak, clearly addressed to me", "text": "Hello\uff0c\u4f60\u597d\uff0c\u53ef\u4ee5\u8bf4\u8bdd\u5417\uff1f", "event": "gate_decision", "mono_ns": 286430891301800, "level": "info", "timestamp": "2026-07-04T11:41:28.397618Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 286430891443300, "level": "info", "timestamp": "2026-07-04T11:41:28.397759Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"err": "'async for' requires an object with __aiter__ method, got coroutine", "event": "cartesia_error", "mono_ns": 286433542220800, "level": "warning", "timestamp": "2026-07-04T11:41:31.048544Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286433542442300, "level": "info", "timestamp": "2026-07-04T11:41:31.048759Z"}
+{"model": "claude-sonnet-4-6", "in_t": 141, "out_t": 27, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000828, "total_usd": 0.0012, "event": "token_usage", "mono_ns": 286433560126200, "level": "info", "timestamp": "2026-07-04T11:41:31.066447Z"}
+{"hit_rate": 0.0, "p50_ms": NaN, "turns": 0, "event": "metrics_report", "mono_ns": 286488128580300, "level": "info", "timestamp": "2026-07-04T11:42:25.634902Z"}
+{"provider": "cartesia", "event": "tts_provider", "mono_ns": 286558826592500, "level": "info", "timestamp": "2026-07-04T11:43:36.332923Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 286559961115800, "level": "info", "timestamp": "2026-07-04T11:43:37.467442Z"}
+{"err": "No module named 'huggingface_hub'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 286559961540100, "level": "warning", "timestamp": "2026-07-04T11:43:37.467858Z"}
+{"sr": 16000, "frame_ms": 20, "event": "mic_started", "mono_ns": 286559981079600, "level": "info", "timestamp": "2026-07-04T11:43:37.487404Z"}
+{"vision": true, "wav": false, "event": "started", "mono_ns": 286559981316000, "level": "info", "timestamp": "2026-07-04T11:43:37.487633Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286559999033900, "level": "info", "timestamp": "2026-07-04T11:43:37.505354Z"}
+{"err": "No module named 'cv2'", "event": "vision_unavailable", "mono_ns": 286559999465000, "level": "warning", "timestamp": "2026-07-04T11:43:37.505784Z"}
+{"event": "aai_connected", "mono_ns": 286560938458900, "level": "info", "timestamp": "2026-07-04T11:43:38.444781Z"}
+{"hit_rate": 0.0, "p50_ms": NaN, "turns": 0, "event": "metrics_report", "mono_ns": 286567186642000, "level": "info", "timestamp": "2026-07-04T11:43:44.692965Z"}
+{"provider": "cartesia", "event": "tts_provider", "mono_ns": 286843566615400, "level": "info", "timestamp": "2026-07-04T11:48:21.072966Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 286844796624200, "level": "info", "timestamp": "2026-07-04T11:48:22.302949Z"}
+HTTP Request: HEAD https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.0.onnx "HTTP/1.1 302 Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 286845483314700, "level": "info", "timestamp": "2026-07-04T11:48:22.989645Z"}
+{"sr": 16000, "frame_ms": 20, "event": "mic_started", "mono_ns": 286845520454500, "level": "info", "timestamp": "2026-07-04T11:48:23.026780Z"}
+{"vision": true, "wav": false, "event": "started", "mono_ns": 286845520628400, "level": "info", "timestamp": "2026-07-04T11:48:23.026948Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286845550736600, "level": "info", "timestamp": "2026-07-04T11:48:23.057063Z"}
+{"err": "No module named 'mediapipe'", "event": "vision_unavailable", "mono_ns": 286845737044000, "level": "warning", "timestamp": "2026-07-04T11:48:23.243366Z"}
+{"event": "aai_connected", "mono_ns": 286846684781600, "level": "info", "timestamp": "2026-07-04T11:48:24.191105Z"}
+{"err": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Invalid rank for input: input_features Got: 2 Expected: 3 Please fix either the inputs/outputs or the model.", "event": "smart_turn_infer_failed", "mono_ns": 286849867004300, "level": "warning", "timestamp": "2026-07-04T11:48:27.373327Z"}
+{"confidence": 0.7, "infer_ms": 0.3, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 286849867080400, "level": "info", "timestamp": "2026-07-04T11:48:27.373397Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 174, "out_t": 81, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000579, "total_usd": 0.0006, "event": "token_usage", "mono_ns": 286854898355800, "level": "info", "timestamp": "2026-07-04T11:48:32.404682Z"}
+{"addressed": 0.5, "action": "backchannel", "reason": "Ambiguous greeting in mixed languages (English 'Hello' + Mandarin '\u4f60\u597d'). Could be addressing me or testing language, but no explicit name or question. Acknowledge with light response rather than full engagement.", "text": "Hello\uff0c\u4f60\u597d\u3002", "event": "gate_decision", "mono_ns": 286854898538200, "level": "info", "timestamp": "2026-07-04T11:48:32.404855Z"}
+{"hit_rate": 0.0, "p50_ms": NaN, "turns": 0, "event": "metrics_report", "mono_ns": 286876061122600, "level": "info", "timestamp": "2026-07-04T11:48:53.567590Z"}
+{"provider": "cartesia", "event": "tts_provider", "mono_ns": 286879222669300, "level": "info", "timestamp": "2026-07-04T11:48:56.728996Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 286880359145900, "level": "info", "timestamp": "2026-07-04T11:48:57.865469Z"}
+HTTP Request: HEAD https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.0.onnx "HTTP/1.1 302 Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 286880968118200, "level": "info", "timestamp": "2026-07-04T11:48:58.474443Z"}
+{"sr": 16000, "frame_ms": 20, "event": "mic_started", "mono_ns": 286880995710400, "level": "info", "timestamp": "2026-07-04T11:48:58.502038Z"}
+{"vision": true, "wav": false, "event": "started", "mono_ns": 286880995959300, "level": "info", "timestamp": "2026-07-04T11:48:58.502277Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286881027522000, "level": "info", "timestamp": "2026-07-04T11:48:58.533847Z"}
+{"err": "No module named 'mediapipe'", "event": "vision_unavailable", "mono_ns": 286881059228000, "level": "warning", "timestamp": "2026-07-04T11:48:58.565549Z"}
+{"event": "aai_connected", "mono_ns": 286882001212100, "level": "info", "timestamp": "2026-07-04T11:48:59.507533Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 176, "out_t": 45, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000401, "total_usd": 0.0004, "event": "token_usage", "mono_ns": 286890057413900, "level": "info", "timestamp": "2026-07-04T11:49:07.563734Z"}
+{"addressed": 0.6, "action": "respond", "reason": "Direct greeting using '\u4f60\u597d' (hello) addressing me in opening of conversation", "text": "\u65e9\u5b89\uff0c\u4f60\u597d\u3002", "event": "gate_decision", "mono_ns": 286890057516400, "level": "info", "timestamp": "2026-07-04T11:49:07.563832Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 286890057612200, "level": "info", "timestamp": "2026-07-04T11:49:07.563928Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-sonnet-4-6", "in_t": 136, "out_t": 17, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000663, "total_usd": 0.0011, "event": "token_usage", "mono_ns": 286891214997300, "level": "info", "timestamp": "2026-07-04T11:49:08.721321Z"}
+{"ms": 3515.6, "event": "v2v_latency", "mono_ns": 286892227515900, "level": "info", "timestamp": "2026-07-04T11:49:09.733836Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286894741280500, "level": "info", "timestamp": "2026-07-04T11:49:12.247607Z"}
+{"state": "PREPARING", "event": "floor_state", "mono_ns": 286897328005700, "level": "info", "timestamp": "2026-07-04T11:49:14.834327Z"}
+{"err": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Invalid rank for input: input_features Got: 2 Expected: 3 Please fix either the inputs/outputs or the model.", "event": "smart_turn_infer_failed", "mono_ns": 286897621859000, "level": "warning", "timestamp": "2026-07-04T11:49:15.128180Z"}
+{"confidence": 0.7, "infer_ms": 0.3, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 286897621929200, "level": "info", "timestamp": "2026-07-04T11:49:15.128245Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 189, "out_t": 53, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000454, "total_usd": 0.0015, "event": "token_usage", "mono_ns": 286901139734100, "level": "info", "timestamp": "2026-07-04T11:49:18.646057Z"}
+{"addressed": 0.0, "action": "ignore", "reason": "Statement about personal feelings, not directed at me. No explicit address, question, or context indicating I was just speaking.", "text": "\u4eca\u5929\u611f\u89c9\u4e0d\u592a\u597d\u3002", "event": "gate_decision", "mono_ns": 286901139815400, "level": "info", "timestamp": "2026-07-04T11:49:18.646131Z"}
+{"addressed": 0.0, "reason": "Statement about personal feelings, not directed at me. No explicit address, question, or context indicating I was just speaking.", "text": "\u4eca\u5929\u611f\u89c9\u4e0d\u592a\u597d\u3002", "event": "turn_ignored", "mono_ns": 286901139861700, "level": "info", "timestamp": "2026-07-04T11:49:18.646177Z"}
+{"err": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Invalid rank for input: input_features Got: 2 Expected: 3 Please fix either the inputs/outputs or the model.", "event": "smart_turn_infer_failed", "mono_ns": 286911893114900, "level": "warning", "timestamp": "2026-07-04T11:49:29.399436Z"}
+{"confidence": 0.7, "infer_ms": 0.2, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 286911893181900, "level": "info", "timestamp": "2026-07-04T11:49:29.399498Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 200, "out_t": 54, "cache_w": 0, "cache_r": 0, "cost_usd": 0.00047, "total_usd": 0.002, "event": "token_usage", "mono_ns": 286915341835000, "level": "info", "timestamp": "2026-07-04T11:49:32.848155Z"}
+{"addressed": 0.0, "action": "ignore", "reason": "User explicitly says '\u4e0d\u662f\u4f60\u56de\u7b54\u6211' (not you answer me), clearly rejecting my involvement in the conversation", "text": "\u4e0d\u662f\u4f60\u56de\u7b54\u6211\u3002", "event": "gate_decision", "mono_ns": 286915341907100, "level": "info", "timestamp": "2026-07-04T11:49:32.848223Z"}
+{"addressed": 0.0, "reason": "User explicitly says '\u4e0d\u662f\u4f60\u56de\u7b54\u6211' (not you answer me), clearly rejecting my involvement in the conversation", "text": "\u4e0d\u662f\u4f60\u56de\u7b54\u6211\u3002", "event": "turn_ignored", "mono_ns": 286915341956000, "level": "info", "timestamp": "2026-07-04T11:49:32.848272Z"}
+{"err": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Invalid rank for input: input_features Got: 2 Expected: 3 Please fix either the inputs/outputs or the model.", "event": "smart_turn_infer_failed", "mono_ns": 286929092667100, "level": "warning", "timestamp": "2026-07-04T11:49:46.598988Z"}
+{"confidence": 0.7, "infer_ms": 0.2, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 286929092745900, "level": "info", "timestamp": "2026-07-04T11:49:46.599062Z"}
+{"err": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Invalid rank for input: input_features Got: 2 Expected: 3 Please fix either the inputs/outputs or the model.", "event": "smart_turn_infer_failed", "mono_ns": 286929452552700, "level": "warning", "timestamp": "2026-07-04T11:49:46.958873Z"}
+{"confidence": 0.7, "infer_ms": 0.2, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 286929452620900, "level": "info", "timestamp": "2026-07-04T11:49:46.958937Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 191, "out_t": 68, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000531, "total_usd": 0.0025, "event": "token_usage", "mono_ns": 286933641641000, "level": "info", "timestamp": "2026-07-04T11:49:51.147961Z"}
+{"addressed": 0.6, "action": "respond", "reason": "Direct question asking if I can speak ('\u4f60\u53ef\u4ee5\u8bf4\u70b9\u8bdd\u5417?' = 'Can you say something?'), with second-person address ('\u4f60' = 'you')", "text": "Hello\uff0c\u4f60\u53ef\u4ee5\u8bf4\u70b9\u8bdd\u5417\uff1f", "event": "gate_decision", "mono_ns": 286933641712400, "level": "info", "timestamp": "2026-07-04T11:49:51.148028Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 286933641777400, "level": "info", "timestamp": "2026-07-04T11:49:51.148093Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-sonnet-4-6", "in_t": 167, "out_t": 18, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000771, "total_usd": 0.0033, "event": "token_usage", "mono_ns": 286935325767800, "level": "info", "timestamp": "2026-07-04T11:49:52.832088Z"}
+{"ms": 6681.9, "event": "v2v_latency", "mono_ns": 286936134629400, "level": "info", "timestamp": "2026-07-04T11:49:53.640952Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 286938600969200, "level": "info", "timestamp": "2026-07-04T11:49:56.107291Z"}
+{"hit_rate": 0.0, "p50_ms": 5098.78805, "turns": 2, "event": "metrics_report", "mono_ns": 286942183909000, "level": "info", "timestamp": "2026-07-04T11:49:59.690231Z"}

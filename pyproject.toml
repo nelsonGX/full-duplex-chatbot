@@ -19,6 +19,8 @@ dependencies = [
     "cartesia>=3.3.0",
     "silero-vad>=6.2.1",
     "onnxruntime>=1.27.0",
+    "huggingface-hub>=1.22.0",
+    "opencv-python>=5.0.0.93",
 ]
 
 [project.optional-dependencies]

@@ -2,13 +2,14 @@
 
 We synthesize at clause granularity (the floor controller feeds one clause at a
 time and checks for barge-in between clauses, so "finish the current clause" is
-free — no mid-stream cancel needed). Output is 24 kHz mono s16le PCM.
+free). Output is 24 kHz mono s16le PCM.
 
 edge-tts is the default no-key path; Cartesia is used when CARTESIA_API_KEY is set.
 """
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import ABC
+from typing import AsyncIterator
 
 from .config import settings
 from .logging_setup import get_logger
@@ -17,9 +18,22 @@ log = get_logger("tts")
 
 
 class TTSProvider(ABC):
-    @abstractmethod
+    async def synth_stream(self, text: str) -> AsyncIterator[bytes]:
+        """Yield 24 kHz mono s16le PCM chunks for `text`.
+
+        Providers that cannot stream may implement only synth(); this default
+        keeps simple fakes and degraded providers compatible.
+        """
+        pcm = await self.synth(text)
+        if pcm:
+            yield pcm
+
     async def synth(self, text: str) -> bytes:
         """Return 24 kHz mono s16le PCM for `text`."""
+        chunks = bytearray()
+        async for chunk in self.synth_stream(text):
+            chunks.extend(chunk)
+        return bytes(chunks)
 
 
 class EdgeTTS(TTSProvider):
@@ -47,14 +61,13 @@ class EdgeTTS(TTSProvider):
 class CartesiaTTS(TTSProvider):
     """Cartesia Sonic streaming. Requests raw s16le @ 24k so no decoding needed."""
 
-    async def synth(self, text: str) -> bytes:
+    async def synth_stream(self, text: str) -> AsyncIterator[bytes]:
         try:
             from cartesia import AsyncCartesia
         except Exception as e:
             log.warning("cartesia_sdk_missing", err=str(e))
-            return b""
+            return
         client = AsyncCartesia(api_key=settings.cartesia_api_key)
-        pcm = bytearray()
         try:
             ws = await client.tts.websocket()
             async for out in ws.send(
@@ -65,13 +78,13 @@ class CartesiaTTS(TTSProvider):
                                "sample_rate": settings.output_sample_rate},
                 stream=True,
             ):
-                if out.audio:
-                    pcm.extend(out.audio)
+                audio = getattr(out, "audio", None)
+                if audio:
+                    yield audio
         except Exception as e:
             log.warning("cartesia_error", err=str(e))
         finally:
             await client.close()
-        return bytes(pcm)
 
 
 def make_tts() -> TTSProvider:

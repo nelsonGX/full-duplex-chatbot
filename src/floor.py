@@ -1,4 +1,4 @@
-"""Floor controller (spec §4). The robot's manners live here.
+"""Floor controller (spec section 4). The robot's manners live here.
 
 States: IDLE -> LISTENING -> PREPARING (speculating) -> SPEAKING -> YIELDING.
 
@@ -28,11 +28,11 @@ from .tts import TTSProvider
 log = get_logger("floor")
 
 _BACKCHANNELS = {"mm", "mmm", "mhm", "mm-hm", "uh-huh", "yeah", "yep", "yes", "ok",
-                 "okay", "right", "sure", "嗯", "喔", "哦", "對", "嗯嗯"}
+                 "okay", "right", "sure", "\u55ef", "\u5594", "\u54e6", "\u5c0d", "\u55ef\u55ef"}
 
 
 def is_backchannel(text: str) -> bool:
-    t = text.strip().lower().strip(".,!?。")
+    t = text.strip().lower().strip(".,!?\u3002")
     return t in _BACKCHANNELS
 
 
@@ -152,14 +152,7 @@ class Floor:
             async for clause in self.spec.finalize(final_text):
                 if self._barge:
                     break
-                pcm = await self.tts.synth(clause)
-                fut = await self.player.play(pcm)
-                if first:
-                    ms = metrics.measure_from("user_end")
-                    if ms is not None:
-                        metrics.record_v2v(ms)
-                    first = False
-                played = await fut  # resolves when this clause finished (or False if cancelled)
+                played, first = await self._play_clause(clause, first)
                 if played:
                     self._spoken.append(clause)
                 else:
@@ -172,6 +165,34 @@ class Floor:
             self._barge = False
             await self._set_state(self.LISTENING)
 
+    async def _play_clause(self, clause: str, first: bool) -> tuple[bool, bool]:
+        """Stream one clause to playback. Returns (fully_played, first_flag)."""
+        played_any = False
+        streamer = getattr(self.tts, "synth_stream", None)
+        if streamer is None:
+            async def one_chunk():
+                pcm = await self.tts.synth(clause)
+                if pcm:
+                    yield pcm
+            chunks = one_chunk()
+        else:
+            chunks = streamer(clause)
+
+        async for pcm in chunks:
+            if self._barge:
+                return False, first
+            fut = await self.player.play(pcm)
+            if first:
+                ms = metrics.measure_from("user_end")
+                if ms is not None:
+                    metrics.record_v2v(ms)
+                first = False
+            played = await fut  # resolves when this audio chunk finished or was cancelled
+            if not played:
+                return False, first
+            played_any = True
+        return played_any, first
+
     async def _barge_check(self, started: float) -> None:
         """User started talking while we speak. Decide barge-in vs backchannel."""
         # near-simultaneous start -> yield immediately (subordinate persona)
@@ -181,13 +202,17 @@ class Floor:
         await asyncio.sleep(settings.barge_in_ms / 1000)
         if self._barge or self.state != self.SPEAKING:
             return
-        # short + matches backchannel list -> keep speaking (backchannel-in)
+        # VAD must still be active after the 300 ms window; short acknowledgements
+        # and stale ASR partials are not barge-ins.
         dur_ms = (time.perf_counter() - started) * 1000
+        if not self._user_speaking:
+            if is_backchannel(self._last_partial) and dur_ms < settings.backchannel_max_ms:
+                log.info("backchannel_in", text=self._last_partial)
+            return
         if is_backchannel(self._last_partial) and dur_ms < settings.backchannel_max_ms:
             log.info("backchannel_in", text=self._last_partial)
             return
-        if self._user_speaking or self._last_partial:
-            await self._do_barge("barge_in")
+        await self._do_barge("barge_in")
 
     async def _do_barge(self, why: str) -> None:
         self._barge = True

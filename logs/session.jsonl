@@ -80,3 +80,118 @@
 {"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 283814078594400, "level": "info", "timestamp": "2026-07-04T10:57:51.584914Z"}
 {"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 283814078744500, "level": "info", "timestamp": "2026-07-04T10:57:51.585061Z"}
 {"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 283814078809600, "level": "info", "timestamp": "2026-07-04T10:57:51.585126Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 284361519405900, "level": "info", "timestamp": "2026-07-04T11:06:59.025739Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284361523008200, "level": "info", "timestamp": "2026-07-04T11:06:59.029343Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284361523254300, "level": "info", "timestamp": "2026-07-04T11:06:59.029571Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 284361528282100, "level": "info", "timestamp": "2026-07-04T11:06:59.034608Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 284361528457300, "level": "info", "timestamp": "2026-07-04T11:06:59.034774Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 284361532324700, "level": "warning", "timestamp": "2026-07-04T11:06:59.038649Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 284361532564500, "level": "warning", "timestamp": "2026-07-04T11:06:59.038882Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284361543801300, "level": "warning", "timestamp": "2026-07-04T11:06:59.050127Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284361544462800, "level": "warning", "timestamp": "2026-07-04T11:06:59.050781Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284361544830700, "level": "info", "timestamp": "2026-07-04T11:06:59.051149Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpv2ddvy2z\\u.wav", "event": "fake_audio_done", "mono_ns": 284361556132300, "level": "info", "timestamp": "2026-07-04T11:06:59.062458Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284361557829600, "level": "info", "timestamp": "2026-07-04T11:06:59.064150Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (heuristic)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 284361558019600, "level": "info", "timestamp": "2026-07-04T11:06:59.064336Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284361558102400, "level": "info", "timestamp": "2026-07-04T11:06:59.064419Z"}
+{"ms": 1382.7, "event": "v2v_latency", "mono_ns": 284362940687100, "level": "info", "timestamp": "2026-07-04T11:07:00.447012Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284362940796800, "level": "info", "timestamp": "2026-07-04T11:07:00.447113Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284362977709800, "level": "warning", "timestamp": "2026-07-04T11:07:00.484035Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284362978306100, "level": "warning", "timestamp": "2026-07-04T11:07:00.484624Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284362978572700, "level": "info", "timestamp": "2026-07-04T11:07:00.484890Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpvye_ignb\\u.wav", "event": "fake_audio_done", "mono_ns": 284362989608200, "level": "info", "timestamp": "2026-07-04T11:07:00.495936Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284362991014800, "level": "info", "timestamp": "2026-07-04T11:07:00.497333Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 284362991254100, "level": "info", "timestamp": "2026-07-04T11:07:00.497571Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 284362991328200, "level": "info", "timestamp": "2026-07-04T11:07:00.497645Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 284416972944400, "level": "info", "timestamp": "2026-07-04T11:07:54.479270Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284416975019600, "level": "info", "timestamp": "2026-07-04T11:07:54.481339Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284416975131400, "level": "info", "timestamp": "2026-07-04T11:07:54.481448Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 284416979131200, "level": "info", "timestamp": "2026-07-04T11:07:54.485453Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 284416979218000, "level": "info", "timestamp": "2026-07-04T11:07:54.485534Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 284416984398300, "level": "warning", "timestamp": "2026-07-04T11:07:54.490720Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 284416985083500, "level": "warning", "timestamp": "2026-07-04T11:07:54.491401Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284416997747500, "level": "warning", "timestamp": "2026-07-04T11:07:54.504071Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284416998301600, "level": "warning", "timestamp": "2026-07-04T11:07:54.504619Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284416998565800, "level": "info", "timestamp": "2026-07-04T11:07:54.504883Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpcygoxvo8\\u.wav", "event": "fake_audio_done", "mono_ns": 284417010736500, "level": "info", "timestamp": "2026-07-04T11:07:54.517063Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284417012417300, "level": "info", "timestamp": "2026-07-04T11:07:54.518739Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (heuristic)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 284417012635600, "level": "info", "timestamp": "2026-07-04T11:07:54.518952Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284417012717900, "level": "info", "timestamp": "2026-07-04T11:07:54.519034Z"}
+{"ms": 1535.9, "event": "v2v_latency", "mono_ns": 284418548563900, "level": "info", "timestamp": "2026-07-04T11:07:56.054889Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284418548707600, "level": "info", "timestamp": "2026-07-04T11:07:56.055024Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284418593351600, "level": "warning", "timestamp": "2026-07-04T11:07:56.099677Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284418594268800, "level": "warning", "timestamp": "2026-07-04T11:07:56.100587Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284418594550300, "level": "info", "timestamp": "2026-07-04T11:07:56.100867Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp7onktx3z\\u.wav", "event": "fake_audio_done", "mono_ns": 284418604218600, "level": "info", "timestamp": "2026-07-04T11:07:56.110544Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284418607737000, "level": "info", "timestamp": "2026-07-04T11:07:56.114059Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 284418608119500, "level": "info", "timestamp": "2026-07-04T11:07:56.114437Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 284418608407300, "level": "info", "timestamp": "2026-07-04T11:07:56.114733Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 284455256974400, "level": "info", "timestamp": "2026-07-04T11:08:32.763298Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284455258720700, "level": "info", "timestamp": "2026-07-04T11:08:32.765039Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284455259386700, "level": "info", "timestamp": "2026-07-04T11:08:32.765705Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 284455263180700, "level": "info", "timestamp": "2026-07-04T11:08:32.769501Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 284455263367200, "level": "info", "timestamp": "2026-07-04T11:08:32.769684Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 284455270540600, "level": "warning", "timestamp": "2026-07-04T11:08:32.776861Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 284455270710800, "level": "warning", "timestamp": "2026-07-04T11:08:32.777027Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284455282471900, "level": "warning", "timestamp": "2026-07-04T11:08:32.788793Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284455282986500, "level": "warning", "timestamp": "2026-07-04T11:08:32.789303Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284455283224300, "level": "info", "timestamp": "2026-07-04T11:08:32.789541Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp37q_5g54\\u.wav", "event": "fake_audio_done", "mono_ns": 284455290622200, "level": "info", "timestamp": "2026-07-04T11:08:32.796942Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284455291854400, "level": "info", "timestamp": "2026-07-04T11:08:32.798171Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (heuristic)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 284455291982700, "level": "info", "timestamp": "2026-07-04T11:08:32.798299Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284455292052900, "level": "info", "timestamp": "2026-07-04T11:08:32.798369Z"}
+{"ms": 1182.9, "event": "v2v_latency", "mono_ns": 284456474863000, "level": "info", "timestamp": "2026-07-04T11:08:33.981186Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284456474979200, "level": "info", "timestamp": "2026-07-04T11:08:33.981296Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284456486049400, "level": "warning", "timestamp": "2026-07-04T11:08:33.992373Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284456486584000, "level": "warning", "timestamp": "2026-07-04T11:08:33.992901Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284456486860800, "level": "info", "timestamp": "2026-07-04T11:08:33.993177Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpyfq5ctqc\\u.wav", "event": "fake_audio_done", "mono_ns": 284456495399100, "level": "info", "timestamp": "2026-07-04T11:08:34.001723Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284456497563400, "level": "info", "timestamp": "2026-07-04T11:08:34.003884Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 284456498031400, "level": "info", "timestamp": "2026-07-04T11:08:34.004349Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 284456498119200, "level": "info", "timestamp": "2026-07-04T11:08:34.004436Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 284481872543500, "level": "info", "timestamp": "2026-07-04T11:08:59.378865Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284481873886700, "level": "info", "timestamp": "2026-07-04T11:08:59.380205Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284481873955100, "level": "info", "timestamp": "2026-07-04T11:08:59.380271Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 284481875855300, "level": "info", "timestamp": "2026-07-04T11:08:59.382172Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 284481875892600, "level": "info", "timestamp": "2026-07-04T11:08:59.382208Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 284481893307100, "level": "warning", "timestamp": "2026-07-04T11:08:59.399629Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 284481893677000, "level": "warning", "timestamp": "2026-07-04T11:08:59.399994Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284481922553000, "level": "warning", "timestamp": "2026-07-04T11:08:59.428879Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284481923286500, "level": "warning", "timestamp": "2026-07-04T11:08:59.429604Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284481923777000, "level": "info", "timestamp": "2026-07-04T11:08:59.430096Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp107_rnev\\u.wav", "event": "fake_audio_done", "mono_ns": 284481932921500, "level": "info", "timestamp": "2026-07-04T11:08:59.439247Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284481934402700, "level": "info", "timestamp": "2026-07-04T11:08:59.440721Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (heuristic)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 284481934560700, "level": "info", "timestamp": "2026-07-04T11:08:59.440877Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284481934635700, "level": "info", "timestamp": "2026-07-04T11:08:59.440952Z"}
+{"ms": 1243.0, "event": "v2v_latency", "mono_ns": 284483177526100, "level": "info", "timestamp": "2026-07-04T11:09:00.683850Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284483177714100, "level": "info", "timestamp": "2026-07-04T11:09:00.684033Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284483211548100, "level": "warning", "timestamp": "2026-07-04T11:09:00.717870Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284483212113800, "level": "warning", "timestamp": "2026-07-04T11:09:00.718431Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284483212416400, "level": "info", "timestamp": "2026-07-04T11:09:00.718733Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpwma2uv5s\\u.wav", "event": "fake_audio_done", "mono_ns": 284483222736400, "level": "info", "timestamp": "2026-07-04T11:09:00.729063Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284483225172500, "level": "info", "timestamp": "2026-07-04T11:09:00.731501Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 284483225433200, "level": "info", "timestamp": "2026-07-04T11:09:00.731750Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 284483225501800, "level": "info", "timestamp": "2026-07-04T11:09:00.731818Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 284528871784700, "level": "info", "timestamp": "2026-07-04T11:09:46.378110Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284528873578900, "level": "info", "timestamp": "2026-07-04T11:09:46.379897Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284528873672000, "level": "info", "timestamp": "2026-07-04T11:09:46.379988Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 284528880926300, "level": "info", "timestamp": "2026-07-04T11:09:46.387245Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 284528880992400, "level": "info", "timestamp": "2026-07-04T11:09:46.387309Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 284528887828700, "level": "warning", "timestamp": "2026-07-04T11:09:46.394148Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 284528887997400, "level": "warning", "timestamp": "2026-07-04T11:09:46.394314Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284528906033400, "level": "warning", "timestamp": "2026-07-04T11:09:46.412356Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284528906549100, "level": "warning", "timestamp": "2026-07-04T11:09:46.412866Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284528906809100, "level": "info", "timestamp": "2026-07-04T11:09:46.413126Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp49lqvqzd\\u.wav", "event": "fake_audio_done", "mono_ns": 284528913496400, "level": "info", "timestamp": "2026-07-04T11:09:46.419822Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284528914913100, "level": "info", "timestamp": "2026-07-04T11:09:46.421232Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (heuristic)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 284528915071200, "level": "info", "timestamp": "2026-07-04T11:09:46.421388Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 284528915214900, "level": "info", "timestamp": "2026-07-04T11:09:46.421534Z"}
+{"ms": 1491.1, "event": "v2v_latency", "mono_ns": 284530406158000, "level": "info", "timestamp": "2026-07-04T11:09:47.912478Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284530406230800, "level": "info", "timestamp": "2026-07-04T11:09:47.912546Z"}
+{"err": "No module named 'silero_vad'", "note": "using energy VAD fallback", "event": "silero_unavailable", "mono_ns": 284530412331100, "level": "warning", "timestamp": "2026-07-04T11:09:47.918653Z"}
+{"err": "No module named 'onnxruntime'", "note": "silence-timeout baseline", "event": "smart_turn_unavailable", "mono_ns": 284530412651000, "level": "warning", "timestamp": "2026-07-04T11:09:47.918968Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 284530412790000, "level": "info", "timestamp": "2026-07-04T11:09:47.919106Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpccungxgy\\u.wav", "event": "fake_audio_done", "mono_ns": 284530417088800, "level": "info", "timestamp": "2026-07-04T11:09:47.923410Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "silence-baseline", "event": "turn_end", "mono_ns": 284530417975000, "level": "info", "timestamp": "2026-07-04T11:09:47.924293Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 284530418068200, "level": "info", "timestamp": "2026-07-04T11:09:47.924384Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 284530418096900, "level": "info", "timestamp": "2026-07-04T11:09:47.924413Z"}

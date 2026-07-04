@@ -1,0 +1,17 @@
+pydantic>=2.6
+pydantic-settings>=2.2
+structlog>=24.1
+anthropic>=0.40
+websockets>=12.0
+rich>=13.7
+rapidfuzz>=3.6
+numpy>=1.26
+sounddevice>=0.4.6
+edge-tts>=6.1
+miniaudio>=1.59
+silero-vad>=5.1
+onnxruntime>=1.17
+huggingface_hub>=0.23
+torch>=2.2
+cartesia>=1.0
+pytest>=8.0

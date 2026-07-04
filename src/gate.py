@@ -1,4 +1,4 @@
-"""Addressee gate (spec §5). Haiku over a rolling ~30 s event window -> strict JSON.
+"""Addressee gate (spec section 5). Haiku over a rolling ~30 s event window -> strict JSON.
 
 Conservative bias: butting into a human-human conversation is worse than missing
 being addressed. With no name mention, no gaze, and no recent robot turn,
@@ -88,8 +88,12 @@ class Gate:
         return not (self._has_wake_name(text) or self._gaze_on or recent_turn)
 
     async def _decide(self, text: str) -> GateDecision:
-        raw = await self._call_haiku(text)
-        d = self._parse(raw) if raw else None
+        d = None
+        for attempt in range(2):  # retry once on invalid/missing JSON
+            raw = await self._call_haiku(text, attempt=attempt)
+            d = self._parse(raw) if raw else None
+            if d is not None or raw is None:
+                break
         if d is None:
             d = self._heuristic(text)
         # conservative cap when there is no addressing signal at all
@@ -105,7 +109,7 @@ class Gate:
         now = time.perf_counter()
         return "\n".join(t for ts, t in self._window if now - ts <= 30)
 
-    async def _call_haiku(self, text: str) -> str | None:
+    async def _call_haiku(self, text: str, attempt: int = 0) -> str | None:
         if not settings.anthropic_api_key:
             return None
         try:
@@ -114,16 +118,15 @@ class Gate:
             return None
         client = AsyncAnthropic(api_key=settings.anthropic_api_key)
         prompt = f"Recent events (<=30s):\n{self._window_text()}\n\nDecide for the last user line."
-        for attempt in range(2):  # retry once on bad JSON
-            try:
-                msg = await client.messages.create(
-                    model=settings.gating_model, max_tokens=120,
-                    system=_SYSTEM, messages=[{"role": "user", "content": prompt}],
-                )
-                return msg.content[0].text
-            except Exception as e:
-                log.warning("haiku_error", err=str(e), attempt=attempt)
-        return None
+        try:
+            msg = await client.messages.create(
+                model=settings.gating_model, max_tokens=120,
+                system=_SYSTEM, messages=[{"role": "user", "content": prompt}],
+            )
+            return msg.content[0].text
+        except Exception as e:
+            log.warning("haiku_error", err=str(e), attempt=attempt)
+            return None
 
     def _parse(self, raw: str) -> GateDecision | None:
         try:

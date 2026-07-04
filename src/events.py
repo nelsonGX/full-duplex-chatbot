@@ -41,12 +41,14 @@ class VadEvent:
 @dataclass(slots=True)
 class TranscriptPartial:
     text: str
+    words: list[dict] = field(default_factory=list)
     ts: int = field(default_factory=_now)
 
 
 @dataclass(slots=True)
 class TranscriptFinal:
     text: str
+    words: list[dict] = field(default_factory=list)
     ts: int = field(default_factory=_now)
 
 

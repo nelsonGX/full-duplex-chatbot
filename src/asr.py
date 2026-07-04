@@ -62,12 +62,13 @@ class AssemblyAIASR(ASRProvider):
             text = msg.get("transcript", "").strip()
             if not text:
                 continue
+            words = msg.get("words") or []
             if msg.get("end_of_turn"):
-                await self.bus.publish(T.ASR_FINAL, TranscriptFinal(text))
+                await self.bus.publish(T.ASR_FINAL, TranscriptFinal(text, words=words))
                 last_partial = ""
             elif text != last_partial:
                 last_partial = text
-                await self.bus.publish(T.ASR_PARTIAL, TranscriptPartial(text))
+                await self.bus.publish(T.ASR_PARTIAL, TranscriptPartial(text, words=words))
 
 
 class ScriptedASR(ASRProvider):

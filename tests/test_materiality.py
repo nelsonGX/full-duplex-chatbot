@@ -33,6 +33,11 @@ def test_clause_aggregator_splits_on_punctuation():
     assert agg.flush() == "Good"
 
 
+def test_chinese_partials_are_material_without_spaces():
+    assert content_tokens("你可以回答嗎")[:3] == ["你", "可", "以"]
+    assert is_material("你可", "你可以回答嗎")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

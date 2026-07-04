@@ -158,6 +158,8 @@ class FakeAudioSource:
         self.realtime = realtime
 
     async def run(self) -> None:
+        # Let sibling tasks subscribe before a non-realtime test source floods the bus.
+        await asyncio.sleep(0)
         with wave.open(self.wav_path, "rb") as w:
             assert w.getframerate() == settings.input_sample_rate, "WAV must be 16 kHz"
             assert w.getnchannels() == 1 and w.getsampwidth() == 2, "WAV must be mono int16"

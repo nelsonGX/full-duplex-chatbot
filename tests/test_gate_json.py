@@ -1,5 +1,7 @@
+import asyncio
 from src.bus import EventBus
 from src.gate import Gate
+from src.events import GateDecision
 
 
 def _g():
@@ -35,6 +37,25 @@ def test_wake_name_heuristic():
     g = _g()
     d = g._heuristic("hey robot what time is it")
     assert d.action == "respond" and d.addressed_to_me >= 0.8
+
+
+def test_quick_addressed_recognizes_direct_chinese_prompt():
+    g = _g()
+    assert g.quick_addressed("Hello，你喜歡吃麥當勞嗎？")
+
+
+def test_precomputed_gate_is_reused_for_matching_final():
+    async def go():
+        g = _g()
+        g._partial_gate_text = "robot what time is"
+        g._partial_gate_task = asyncio.create_task(
+            asyncio.sleep(0, result=GateDecision(0.9, "respond", "precomputed"))
+        )
+        return await g._decide_final("robot what time is it")
+
+    d = asyncio.run(go())
+    assert d.action == "respond"
+    assert d.reason == "precomputed"
 
 
 if __name__ == "__main__":

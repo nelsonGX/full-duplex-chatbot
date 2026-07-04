@@ -9,6 +9,7 @@ regenerate from the final (MISS — cheap thanks to the cached prefix).
 from __future__ import annotations
 
 import asyncio
+import unicodedata
 import time
 from typing import AsyncIterator
 
@@ -26,9 +27,47 @@ _STOP = {
 }
 
 
+def _is_cjk(ch: str) -> bool:
+    name = unicodedata.name(ch, "")
+    return (
+        "CJK UNIFIED IDEOGRAPH" in name
+        or "HIRAGANA" in name
+        or "KATAKANA" in name
+        or "HANGUL" in name
+    )
+
+
 def content_tokens(text: str) -> list[str]:
-    return [w for w in "".join(c.lower() if c.isalnum() or c.isspace() else " "
-            for c in text).split() if w not in _STOP]
+    """Language-agnostic content units for partial materiality.
+
+    English-like text can use whitespace tokens after stopword removal. CJK ASR
+    partials often arrive without spaces, so each CJK character is a content
+    unit; otherwise a whole Chinese sentence looks like one token and never
+    crosses the default +2 materiality threshold.
+    """
+    tokens: list[str] = []
+    word: list[str] = []
+    for ch in text.lower():
+        if _is_cjk(ch):
+            if word:
+                w = "".join(word)
+                if w not in _STOP:
+                    tokens.append(w)
+                word.clear()
+            tokens.append(ch)
+        elif ch.isalnum():
+            word.append(ch)
+        else:
+            if word:
+                w = "".join(word)
+                if w not in _STOP:
+                    tokens.append(w)
+                word.clear()
+    if word:
+        w = "".join(word)
+        if w not in _STOP:
+            tokens.append(w)
+    return tokens
 
 
 def is_material(prev: str, curr: str, min_delta: int = None) -> bool:

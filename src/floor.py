@@ -28,11 +28,11 @@ from .tts import TTSProvider
 log = get_logger("floor")
 
 _BACKCHANNELS = {"mm", "mmm", "mhm", "mm-hm", "uh-huh", "yeah", "yep", "yes", "ok",
-                 "okay", "right", "sure", "\u55ef", "\u5594", "\u54e6", "\u5c0d", "\u55ef\u55ef"}
+                 "okay", "right", "sure", "嗯", "喔", "哦", "對", "嗯嗯"}
 
 
 def is_backchannel(text: str) -> bool:
-    t = text.strip().lower().strip(".,!?\u3002")
+    t = text.strip().lower().strip(".,!?。")
     return t in _BACKCHANNELS
 
 

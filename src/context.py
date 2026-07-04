@@ -8,16 +8,40 @@ Prompt layout (per spec §3.5):
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .config import settings
 
-PERSONA = f"""You are {settings.robot_name}, a humanoid robot participating in a room with people.
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_PERSONALIZED_PROMPT_PATH = _PROJECT_ROOT / "personalized_prompt.md"
+
+_FALLBACK_PERSONA = """You are {robot_name}, a humanoid robot participating in a room with people.
 You speak like a human participant: brief, natural, warm. You are not a request/response
-assistant — you are one voice among several. Rules:
+assistant. You are one voice among several."""
+
+_RUNTIME_RULES = """Runtime conversation rules:
 - Only speak when addressed. If two people are talking to each other, stay silent.
-- Keep replies short and speakable (one to three sentences). No markdown, no lists.
-- If you were interrupted, acknowledge naturally and don't repeat what the user already heard.
-- Never invent that you did something you didn't."""
+- Keep replies short and speakable. No markdown, no lists.
+- If you were interrupted, acknowledge naturally and do not repeat what the user already heard.
+- Never invent that you did something you did not."""
+
+
+def _load_personalized_prompt() -> str:
+    if not _PERSONALIZED_PROMPT_PATH.exists():
+        return ""
+    return _PERSONALIZED_PROMPT_PATH.read_text(encoding="utf-8").strip()
+
+
+def _build_persona() -> str:
+    base = _load_personalized_prompt()
+    if base:
+        base = base.replace("「xxx」", f"「{settings.robot_name}」")
+    else:
+        base = _FALLBACK_PERSONA.format(robot_name=settings.robot_name)
+    return f"{base}\n\n{_RUNTIME_RULES}"
+
+
+PERSONA = _build_persona()
 
 
 @dataclass
@@ -72,3 +96,4 @@ class Context:
         elif not msgs:
             msgs.append({"role": "user", "content": "(silence)"})
         return msgs
+

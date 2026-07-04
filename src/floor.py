@@ -102,17 +102,17 @@ class Floor:
             # An ASR final IS a turn end — the ASR's own endpointer closed the turn.
             # Don't deadlock waiting on the VAD->TurnDetector path (which needs a
             # VAD speech_end the energy fallback may never emit).
+            metrics.mark("user_end")
             if not self._turn_ready:
                 self._turn_ready = True
-                metrics.mark("user_end")
             await self._maybe_speak()
 
     async def _on_turn(self) -> None:
         async for ev in self.bus.subscribe(T.TURN_END):
             assert isinstance(ev, TurnEndPredicted)
             self._turn_conf = ev.confidence
-            self._turn_ready = ev.confidence >= settings.turn_confidence_threshold
-            metrics.mark("user_end")  # end-of-user-speech clock starts here
+            ready = ev.confidence >= settings.turn_confidence_threshold
+            self._turn_ready = (self._turn_ready or ready) if self._final is not None else ready
             await self._maybe_speak()
 
     async def _on_gate(self) -> None:
@@ -162,7 +162,12 @@ class Floor:
         self._turn_id += 1
         first = True
         try:
+            finalize_start = time.perf_counter()
+            first_clause_recorded = False
             async for clause in self.spec.finalize(final_text):
+                if not first_clause_recorded:
+                    metrics.record_phase("finalize_to_first_clause", (time.perf_counter() - finalize_start) * 1000)
+                    first_clause_recorded = True
                 if self._barge:
                     break
                 played, first = await self._play_clause(clause, first)
@@ -182,6 +187,7 @@ class Floor:
     async def _play_clause(self, clause: str, first: bool) -> tuple[bool, bool]:
         """Stream one clause to playback. Returns (fully_played, first_flag)."""
         played_any = False
+        synth_start = time.perf_counter()
         streamer = getattr(self.tts, "synth_stream", None)
         if streamer is None:
             async def one_chunk():
@@ -197,6 +203,7 @@ class Floor:
                 return False, first
             fut = await self.player.play(pcm)
             if first:
+                metrics.record_phase("first_tts_audio", (time.perf_counter() - synth_start) * 1000)
                 ms = metrics.measure_from("user_end")
                 if ms is not None:
                     metrics.record_v2v(ms)

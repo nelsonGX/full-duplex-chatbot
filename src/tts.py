@@ -61,15 +61,25 @@ class EdgeTTS(TTSProvider):
 class CartesiaTTS(TTSProvider):
     """Cartesia Sonic streaming. Requests raw s16le @ 24k so no decoding needed."""
 
+    def __init__(self) -> None:
+        self._client = None
+        self._ws = None
+
+    async def _websocket(self):
+        from cartesia import AsyncCartesia
+        if self._client is None:
+            self._client = AsyncCartesia(api_key=settings.cartesia_api_key)
+        if self._ws is None:
+            self._ws = await self._client.tts.websocket()
+        return self._ws
+
     async def synth_stream(self, text: str) -> AsyncIterator[bytes]:
         try:
-            from cartesia import AsyncCartesia
+            ws = await self._websocket()
         except Exception as e:
             log.warning("cartesia_sdk_missing", err=str(e))
             return
-        client = AsyncCartesia(api_key=settings.cartesia_api_key)
         try:
-            ws = await client.tts.websocket()
             stream = await ws.send(
                 model_id="sonic-3",
                 transcript=text,
@@ -84,8 +94,13 @@ class CartesiaTTS(TTSProvider):
                     yield audio
         except Exception as e:
             log.warning("cartesia_error", err=str(e))
-        finally:
-            await client.close()
+            self._ws = None
+
+    async def close(self) -> None:
+        if self._client is not None:
+            await self._client.close()
+            self._client = None
+            self._ws = None
 
 
 def make_tts() -> TTSProvider:

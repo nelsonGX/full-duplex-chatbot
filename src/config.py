@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     speculation_similarity_threshold: float = 0.9
     materiality_debounce_ms: int = 150
     materiality_min_content_delta: int = 2
+    first_clause_min_chars: int = 8
+    first_clause_soft_flush_ms: int = 220
     barge_in_ms: int = 300
     backchannel_max_ms: int = 700
     simultaneous_start_ms: int = 250

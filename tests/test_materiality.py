@@ -33,6 +33,13 @@ def test_clause_aggregator_splits_on_punctuation():
     assert agg.flush() == "Good"
 
 
+
+def test_clause_aggregator_flushes_partial_prefix():
+    agg = ClauseAggregator()
+    assert agg.feed("This is a slow") == []
+    assert agg.flush_partial(8) == "This is a slow"
+    assert agg.flush() == ""
+
 def test_chinese_partials_are_material_without_spaces():
     assert content_tokens("你可以回答嗎")[:3] == ["你", "可", "以"]
     assert is_material("你可", "你可以回答嗎")

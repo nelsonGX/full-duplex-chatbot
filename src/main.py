@@ -428,6 +428,10 @@ async def amain() -> None:
                 mic.stop()
         with contextlib.suppress(Exception):
             player.stop()
+        with contextlib.suppress(Exception):
+            close_tts = getattr(tts, "close", None)
+            if close_tts is not None:
+                await close_tts()
         print("\n" + metrics.report())
 
 

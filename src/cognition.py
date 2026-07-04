@@ -114,6 +114,12 @@ class ClauseAggregator:
         c, self._buf = self._buf.strip(), ""
         return c
 
+    def flush_partial(self, min_chars: int) -> str:
+        if len(self._buf.strip()) < min_chars:
+            return ""
+        c, self._buf = self._buf.strip(), ""
+        return c
+
 
 class _AnthropicStream:
     """Wraps one streaming Claude call, pushing text deltas into a queue."""
@@ -198,6 +204,8 @@ class Speculator:
     async def finalize(self, final_text: str) -> AsyncIterator[str]:
         """Release buffer on a hit, else regenerate. Yields clause strings."""
         agg = ClauseAggregator()
+        first_clause_sent = False
+        first_deadline = time.perf_counter() + settings.first_clause_soft_flush_ms / 1000
         sim = similarity(self._spec_partial, final_text) if self._stream else 0.0
         hit = self._stream is not None and sim >= settings.speculation_similarity_threshold
 
@@ -225,8 +233,19 @@ class Speculator:
         while True:
             while i < len(stream.tokens):
                 for clause in agg.feed(stream.tokens[i]):
+                    first_clause_sent = True
                     yield clause
                 i += 1
+                if not first_clause_sent and time.perf_counter() >= first_deadline:
+                    first = agg.flush_partial(settings.first_clause_min_chars)
+                    if first:
+                        first_clause_sent = True
+                        yield first
+            if not first_clause_sent and time.perf_counter() >= first_deadline:
+                first = agg.flush_partial(settings.first_clause_min_chars)
+                if first:
+                    first_clause_sent = True
+                    yield first
             if stream.done.is_set() and i >= len(stream.tokens):
                 break
             await asyncio.sleep(0.01)

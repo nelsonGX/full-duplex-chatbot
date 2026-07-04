@@ -24,7 +24,11 @@ class FakeCartesiaWebSocket:
 
 
 class FakeCartesiaTTSResource:
+    def __init__(self):
+        self.websocket_calls = 0
+
     async def websocket(self):
+        self.websocket_calls += 1
         return FakeCartesiaWebSocket()
 
 
@@ -42,7 +46,7 @@ class FakeAsyncCartesia:
         self.closed = True
 
 
-def test_cartesia_tts_awaits_websocket_send_before_streaming(monkeypatch):
+def test_cartesia_tts_reuses_websocket_until_close(monkeypatch):
     fake_cartesia = types.ModuleType("cartesia")
     fake_cartesia.AsyncCartesia = FakeAsyncCartesia
     monkeypatch.setitem(sys.modules, "cartesia", fake_cartesia)
@@ -53,14 +57,22 @@ def test_cartesia_tts_awaits_websocket_send_before_streaming(monkeypatch):
     FakeAsyncCartesia.instances.clear()
 
     async def run():
-        return [chunk async for chunk in CartesiaTTS().synth_stream("hello")]
+        tts = CartesiaTTS()
+        first = [chunk async for chunk in tts.synth_stream("hello")]
+        second = [chunk async for chunk in tts.synth_stream("again")]
+        assert not FakeAsyncCartesia.instances[0].closed
+        assert FakeAsyncCartesia.instances[0].tts.websocket_calls == 1
+        await tts.close()
+        return first, second
 
-    chunks = asyncio.run(run())
+    first, second = asyncio.run(run())
 
-    assert chunks == [b"abc", b"def"]
+    assert first == [b"abc", b"def"]
+    assert second == [b"abc", b"def"]
     assert FakeAsyncCartesia.instances[0].api_key == "test-key"
     assert FakeAsyncCartesia.instances[0].closed
-    assert FakeAsyncCartesia.calls == [{
+    assert [call["transcript"] for call in FakeAsyncCartesia.calls] == ["hello", "again"]
+    assert FakeAsyncCartesia.calls[0] == {
         "model_id": "sonic-3",
         "transcript": "hello",
         "voice": {"id": "voice-id"},
@@ -70,4 +82,4 @@ def test_cartesia_tts_awaits_websocket_send_before_streaming(monkeypatch):
             "sample_rate": 24000,
         },
         "stream": True,
-    }]
+    }

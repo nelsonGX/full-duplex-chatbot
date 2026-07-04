@@ -43,6 +43,7 @@ class Metrics:
 
     # transient markers keyed by name -> perf_counter_ns
     _marks: dict[str, int] = field(default_factory=dict)
+    phase_ms: dict[str, list[float]] = field(default_factory=dict)
 
     def add_usage(self, model: str, usage) -> None:
         """Accumulate tokens + USD from an Anthropic `usage` object (or dict)."""
@@ -77,6 +78,10 @@ class Metrics:
         self.voice_to_voice_ms.append(ms)
         log.info("v2v_latency", ms=round(ms, 1))
 
+    def record_phase(self, name: str, ms: float) -> None:
+        self.phase_ms.setdefault(name, []).append(ms)
+        log.info("latency_phase", phase=name, ms=round(ms, 1))
+
     def spec_hit(self) -> None:
         self.speculation_hits += 1
 
@@ -104,8 +109,12 @@ class Metrics:
             f"ignored (not addressed): {self.ignored_turns}",
             f"tokens in/out:         {self.tokens_in} / {self.tokens_out}  (cache r/w {self.tokens_cache_read}/{self.tokens_cache_write})",
             f"est. cost:             ${self.cost_usd:.4f}",
-            "===========================",
         ]
+        if self.phase_ms:
+            lines.append("phase medians:")
+            for name, values in sorted(self.phase_ms.items()):
+                lines.append(f"  {name}: {statistics.median(values):.0f} ms")
+        lines.append("===========================")
         out = "\n".join(lines)
         log.info("metrics_report", hit_rate=self.hit_rate, p50_ms=p50, turns=len(v))
         return out

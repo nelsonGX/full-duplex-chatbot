@@ -15,6 +15,16 @@ from .logging_setup import get_logger
 log = get_logger("vision")
 
 
+def _build_face_mesh(mp):
+    solutions = getattr(mp, "solutions", None)
+    face_mesh = getattr(solutions, "face_mesh", None)
+    if face_mesh is None:
+        raise RuntimeError(
+            "mediapipe.solutions.face_mesh is unavailable in this MediaPipe build"
+        )
+    return face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True)
+
+
 class Vision:
     def __init__(self, bus: EventBus) -> None:
         self.bus = bus
@@ -29,8 +39,18 @@ class Vision:
             log.warning("vision_unavailable", err=str(e))
             return
 
+        try:
+            mesh = _build_face_mesh(mp)
+        except Exception as e:
+            log.warning("vision_unavailable", err=str(e))
+            return
+
         cap = cv2.VideoCapture(0)
-        mesh = mp.solutions.face_mesh.FaceMesh(max_num_faces=1, refine_landmarks=True)
+        if not cap.isOpened():
+            log.warning("vision_unavailable", err="webcam unavailable")
+            mesh.close()
+            cap.release()
+            return
         present = False
         gazing = False
         try:
@@ -52,6 +72,7 @@ class Vision:
                         "gaze_on_robot" if gazing else "gaze_off"))
                 await asyncio.sleep(0.1)  # ~10 Hz
         finally:
+            mesh.close()
             cap.release()
 
     @staticmethod

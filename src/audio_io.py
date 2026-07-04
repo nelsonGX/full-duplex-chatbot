@@ -42,19 +42,27 @@ class Microphone:
         self.bus = bus
         self._stream = None
         self._loop: asyncio.AbstractEventLoop | None = None
+        self._stopped = False
 
     async def start(self) -> bool:
         if sd is None:
             log.warning("sounddevice_unavailable", note="mic disabled; use FakeAudioSource")
             return False
         self._loop = asyncio.get_running_loop()
+        self._stopped = False
         blocksize = int(settings.input_sample_rate * settings.frame_ms / 1000)
 
         def cb(indata, frames, time_info, status):  # PortAudio thread
             if status:
                 log.warning("mic_status", status=str(status))
             pcm = bytes(indata)  # int16 mono
-            self._loop.call_soon_threadsafe(self._emit, pcm)
+            loop = self._loop
+            if self._stopped or loop is None or loop.is_closed():
+                return
+            try:
+                loop.call_soon_threadsafe(self._emit, pcm)
+            except RuntimeError:
+                pass
 
         try:
             self._stream = sd.RawInputStream(
@@ -73,8 +81,12 @@ class Microphone:
         asyncio.create_task(self.bus.publish(T.MIC_FRAME, MicFrame(pcm=pcm)))
 
     def stop(self) -> None:
-        if self._stream:
-            self._stream.stop(); self._stream.close()
+        self._stopped = True
+        stream, self._stream = self._stream, None
+        if stream:
+            stream.stop()
+            stream.close()
+        self._loop = None
 
 
 class Player:

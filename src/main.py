@@ -54,7 +54,7 @@ async def _tui(bus: EventBus) -> None:
     s = {
         "floor": "IDLE", "vad": "silent",
         "partial": "", "final": "",
-        "speaking": "", "playback": "idle",
+        "speaking": "", "playback": "idle", "turn_id": None,
         "gate": None, "turn_conf": None,
         "gaze": "—", "person": "—",
     }
@@ -168,13 +168,14 @@ async def _tui(bus: EventBus) -> None:
              _ACTION_COLORS.get(ev.action, "white"))
 
     def on_speak(ev):
-        s["speaking"] = ev.text
+        # accumulate clauses of the same turn into the full response message
+        if ev.turn_id != s["turn_id"]:
+            s["turn_id"], s["speaking"] = ev.turn_id, ""
+        s["speaking"] = f"{s['speaking']} {ev.text}".strip()
         note("speak", ev.text, "green")
 
     def on_play(ev):
-        s["playback"] = ev.kind
-        if ev.kind in ("stopped", "finished"):
-            s["speaking"] = ""
+        s["playback"] = ev.kind  # full response stays visible; next turn resets it
 
     def on_barge(ev):
         note("barge-in", "user cut in — yielding floor", "red")
@@ -220,6 +221,7 @@ async def amain() -> None:
     vision = Vision(bus)
 
     tasks: list[asyncio.Task] = []
+    mic: Microphone | None = None
 
     print(f"[{settings.robot_name}] starting…  (logs -> logs/session.jsonl)")
     player_ok = await player.start()
@@ -260,6 +262,9 @@ async def amain() -> None:
     finally:
         for t in tasks:
             t.cancel()
+        with contextlib.suppress(Exception):
+            if mic is not None:
+                mic.stop()
         with contextlib.suppress(Exception):
             player.stop()
         print("\n" + metrics.report())

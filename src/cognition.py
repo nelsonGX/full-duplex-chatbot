@@ -111,6 +111,8 @@ class _AnthropicStream:
             ) as stream:
                 async for text in stream.text_stream:
                     self.tokens.append(text)
+                final = await stream.get_final_message()
+                metrics.add_usage(settings.cognition_model, final.usage)
         except asyncio.CancelledError:
             raise
         except Exception as e:

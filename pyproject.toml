@@ -16,6 +16,9 @@ dependencies = [
     "sounddevice>=0.4.6",
     "edge-tts>=6.1",
     "miniaudio>=1.59",
+    "cartesia>=3.3.0",
+    "silero-vad>=6.2.1",
+    "onnxruntime>=1.27.0",
 ]
 
 [project.optional-dependencies]

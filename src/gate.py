@@ -123,6 +123,8 @@ class Gate:
                 model=settings.gating_model, max_tokens=120,
                 system=_SYSTEM, messages=[{"role": "user", "content": prompt}],
             )
+            from .metrics import metrics
+            metrics.add_usage(settings.gating_model, msg.usage)
             return msg.content[0].text
         except Exception as e:
             log.warning("haiku_error", err=str(e), attempt=attempt)

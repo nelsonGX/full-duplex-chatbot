@@ -9,6 +9,21 @@ from .logging_setup import get_logger
 
 log = get_logger("metrics")
 
+# USD per 1M tokens: (input, output, cache_write_5m, cache_read). Keyed by model-id prefix.
+# ponytail: hardcoded; update when Anthropic reprices. Falls back to Sonnet rates if unknown.
+_PRICING = {
+    "claude-sonnet": (3.0, 15.0, 3.75, 0.30),
+    "claude-haiku": (1.0, 5.0, 1.25, 0.10),
+    "claude-opus": (15.0, 75.0, 18.75, 1.50),
+}
+
+
+def _rates(model: str) -> tuple[float, float, float, float]:
+    for prefix, r in _PRICING.items():
+        if model.startswith(prefix):
+            return r
+    return _PRICING["claude-sonnet"]
+
 
 @dataclass
 class Metrics:
@@ -19,8 +34,35 @@ class Metrics:
     ignored_turns: int = 0
     barge_ins: int = 0
 
+    # token accounting
+    tokens_in: int = 0
+    tokens_out: int = 0
+    tokens_cache_read: int = 0
+    tokens_cache_write: int = 0
+    cost_usd: float = 0.0
+
     # transient markers keyed by name -> perf_counter_ns
     _marks: dict[str, int] = field(default_factory=dict)
+
+    def add_usage(self, model: str, usage) -> None:
+        """Accumulate tokens + USD from an Anthropic `usage` object (or dict)."""
+        if isinstance(usage, dict):
+            g = lambda k: usage.get(k) or 0
+        else:
+            g = lambda k: getattr(usage, k, 0) or 0
+        in_t = g("input_tokens")
+        out_t = g("output_tokens")
+        cw = g("cache_creation_input_tokens")
+        cr = g("cache_read_input_tokens")
+        ri, ro, rw, rr = _rates(model)
+        cost = (in_t * ri + out_t * ro + cw * rw + cr * rr) / 1e6
+        self.tokens_in += in_t
+        self.tokens_out += out_t
+        self.tokens_cache_write += cw
+        self.tokens_cache_read += cr
+        self.cost_usd += cost
+        log.info("token_usage", model=model, in_t=in_t, out_t=out_t,
+                 cache_w=cw, cache_r=cr, cost_usd=round(cost, 6), total_usd=round(self.cost_usd, 4))
 
     def mark(self, name: str) -> None:
         self._marks[name] = time.perf_counter_ns()
@@ -60,6 +102,8 @@ class Metrics:
             f"tokens discarded:      {self.tokens_discarded}",
             f"barge-ins:             {self.barge_ins}",
             f"ignored (not addressed): {self.ignored_turns}",
+            f"tokens in/out:         {self.tokens_in} / {self.tokens_out}  (cache r/w {self.tokens_cache_read}/{self.tokens_cache_write})",
+            f"est. cost:             ${self.cost_usd:.4f}",
             "===========================",
         ]
         out = "\n".join(lines)

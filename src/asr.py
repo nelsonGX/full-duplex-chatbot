@@ -50,8 +50,15 @@ class AssemblyAIASR(ASRProvider):
                 backoff = min(backoff * 2, 30)
 
     async def _send(self, ws) -> None:
+        # AssemblyAI requires 50-1000 ms audio payloads (close code 3007 otherwise).
+        # Mic frames are 20 ms, so batch ~5 into one ~100 ms chunk before sending.
+        need = int(settings.input_sample_rate * 2 * 0.1)  # bytes for 100 ms of s16le
+        buf = bytearray()
         async for frame in self.bus.subscribe(T.MIC_FRAME):
-            await ws.send(frame.pcm)
+            buf.extend(frame.pcm)
+            if len(buf) >= need:
+                await ws.send(bytes(buf))
+                buf.clear()
 
     async def _recv(self, ws) -> None:
         last_partial = ""

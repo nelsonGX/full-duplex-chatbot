@@ -43,6 +43,8 @@ async def _tui(bus: EventBus) -> None:
         t.add_row("[bold]hearing[/]", state["partial"])
         t.add_row("[bold]gate[/]", state["gate"])
         t.add_row("[bold]audio[/]", state["playback"])
+        t.add_row("[bold]tokens[/]",
+                  f"in {metrics.tokens_in} / out {metrics.tokens_out}  [green]${metrics.cost_usd:.4f}[/]")
         return Panel(t, title=f"{settings.robot_name} — full-duplex", border_style="cyan")
 
     async def pump(topic, fn):
@@ -85,27 +87,37 @@ async def amain() -> None:
 
     tasks: list[asyncio.Task] = []
 
-    async def spawn():
-        await player.start()
-        tasks.append(asyncio.create_task(vad.run()))
-        tasks.append(asyncio.create_task(turn.run()))
-        tasks.append(asyncio.create_task(gate.run()))
-        tasks.append(asyncio.create_task(floor.run()))
-        tasks.append(asyncio.create_task(vision.run()))
+    print(f"[{settings.robot_name}] starting…  (logs -> logs/session.jsonl)")
+    player_ok = await player.start()
+    if not player_ok:
+        print("  ! no audio output device — running muted (decisions still logged).")
 
-        if args.wav:
-            script = (args.script or "").split("|") if args.script else []
-            tasks.append(asyncio.create_task(ScriptedASR(bus, script).run()))
-            tasks.append(asyncio.create_task(FakeAudioSource(bus, args.wav).run()))
-        else:
-            mic = Microphone(bus)
-            await mic.start()
-            tasks.append(asyncio.create_task(AssemblyAIASR(bus).run()))
+    if args.wav:
+        script = (args.script or "").split("|") if args.script else []
+        tasks.append(asyncio.create_task(ScriptedASR(bus, script).run()))
+        tasks.append(asyncio.create_task(FakeAudioSource(bus, args.wav).run()))
+        print(f"  driving from WAV: {args.wav}")
+    else:
+        mic = Microphone(bus)
+        if not await mic.start():
+            print("  ! No microphone available.")
+            print("    Run mic-free:  uv run python -m src.main --wav clip.wav --script \"hello robot\"")
+            return
+        if not settings.assemblyai_api_key:
+            print("  ! ASSEMBLYAI_API_KEY not set — live speech won't be transcribed.")
+            print("    Set it in .env, or test with --wav + --script.")
+        tasks.append(asyncio.create_task(AssemblyAIASR(bus).run()))
 
-        if not args.no_tui:
-            tasks.append(asyncio.create_task(_tui(bus)))
+    tasks.append(asyncio.create_task(vad.run()))
+    tasks.append(asyncio.create_task(turn.run()))
+    tasks.append(asyncio.create_task(gate.run()))
+    tasks.append(asyncio.create_task(floor.run()))
+    tasks.append(asyncio.create_task(vision.run()))
+    if not args.no_tui:
+        tasks.append(asyncio.create_task(_tui(bus)))
+    else:
+        print("  listening… (Ctrl+C to stop)")
 
-    await spawn()
     log.info("started", vision=settings.enable_vision, wav=bool(args.wav))
     try:
         await asyncio.gather(*tasks)
@@ -124,6 +136,11 @@ def main() -> None:
         asyncio.run(amain())
     except KeyboardInterrupt:
         print("\n" + metrics.report())
+    except Exception:
+        import traceback
+        print("\n[fatal] the loop crashed:")
+        traceback.print_exc()
+        print("\nCheck logs/session.jsonl for the last events before the crash.")
 
 
 if __name__ == "__main__":

@@ -43,10 +43,10 @@ class Microphone:
         self._stream = None
         self._loop: asyncio.AbstractEventLoop | None = None
 
-    async def start(self) -> None:
+    async def start(self) -> bool:
         if sd is None:
             log.warning("sounddevice_unavailable", note="mic disabled; use FakeAudioSource")
-            return
+            return False
         self._loop = asyncio.get_running_loop()
         blocksize = int(settings.input_sample_rate * settings.frame_ms / 1000)
 
@@ -56,12 +56,18 @@ class Microphone:
             pcm = bytes(indata)  # int16 mono
             self._loop.call_soon_threadsafe(self._emit, pcm)
 
-        self._stream = sd.RawInputStream(
-            samplerate=settings.input_sample_rate, blocksize=blocksize,
-            dtype="int16", channels=1, callback=cb,
-        )
-        self._stream.start()
+        try:
+            self._stream = sd.RawInputStream(
+                samplerate=settings.input_sample_rate, blocksize=blocksize,
+                dtype="int16", channels=1, callback=cb,
+            )
+            self._stream.start()
+        except Exception as e:  # no/incompatible input device — degrade, don't crash
+            log.warning("mic_init_failed", err=str(e))
+            self._stream = None
+            return False
         log.info("mic_started", sr=settings.input_sample_rate, frame_ms=settings.frame_ms)
+        return True
 
     def _emit(self, pcm: bytes) -> None:
         asyncio.create_task(self.bus.publish(T.MIC_FRAME, MicFrame(pcm=pcm)))
@@ -83,15 +89,21 @@ class Player:
         self._task: asyncio.Task | None = None
         self.playing = False
 
-    async def start(self) -> None:
+    async def start(self) -> bool:
         if sd is None:
             log.warning("player_unavailable")
-            return
-        self._stream = sd.RawOutputStream(
-            samplerate=settings.output_sample_rate, dtype="int16", channels=1,
-        )
-        self._stream.start()
+            return False
+        try:
+            self._stream = sd.RawOutputStream(
+                samplerate=settings.output_sample_rate, dtype="int16", channels=1,
+            )
+            self._stream.start()
+        except Exception as e:  # no/incompatible output device — degrade, don't crash
+            log.warning("player_init_failed", err=str(e))
+            self._stream = None
+            return False
         self._task = asyncio.create_task(self._drain())
+        return True
 
     async def _drain(self) -> None:
         while True:

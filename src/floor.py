@@ -98,6 +98,12 @@ class Floor:
         async for ev in self.bus.subscribe(T.ASR_FINAL):
             assert isinstance(ev, TranscriptFinal)
             self._final = ev.text
+            # An ASR final IS a turn end — the ASR's own endpointer closed the turn.
+            # Don't deadlock waiting on the VAD->TurnDetector path (which needs a
+            # VAD speech_end the energy fallback may never emit).
+            if not self._turn_ready:
+                self._turn_ready = True
+                metrics.mark("user_end")
             await self._maybe_speak()
 
     async def _on_turn(self) -> None:

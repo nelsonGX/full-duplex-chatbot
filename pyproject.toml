@@ -1,7 +1,44 @@
 [project]
 name = "full-duplex-chatbot"
 version = "0.1.0"
-description = "Add your description here"
+description = "Full-duplex conversational AI prototype — continuous perception->decision loop"
 readme = "README.md"
-requires-python = ">=3.13"
-dependencies = []
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "structlog>=24.1",
+    "anthropic>=0.40",
+    "websockets>=12.0",
+    "rich>=13.7",
+    "rapidfuzz>=3.6",
+    "numpy>=1.26",
+    "sounddevice>=0.4.6",
+    "edge-tts>=6.1",
+    "miniaudio>=1.59",
+]
+
+[project.optional-dependencies]
+# Local decision-path models (Silero VAD + Smart Turn v3). CPU is fine.
+models = [
+    "silero-vad>=5.1",
+    "onnxruntime>=1.17",
+    "huggingface_hub>=0.23",
+    "torch>=2.2",
+]
+vision = ["opencv-python>=4.9", "mediapipe>=0.10"]
+cartesia = ["cartesia>=1.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+duplex = "src.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

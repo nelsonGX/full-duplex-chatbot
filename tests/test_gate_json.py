@@ -1,0 +1,44 @@
+from src.bus import EventBus
+from src.gate import Gate
+
+
+def _g():
+    return Gate(EventBus())
+
+
+def test_valid_json_parses():
+    d = _g()._parse('{"addressed_to_me": 0.9, "action": "respond", "reason": "name"}')
+    assert d and d.action == "respond" and d.addressed_to_me == 0.9
+
+
+def test_json_with_surrounding_prose():
+    d = _g()._parse('Here you go: {"addressed_to_me":0.2,"action":"ignore","reason":"two humans"} done')
+    assert d and d.action == "ignore"
+
+
+def test_invalid_action_falls_back_to_listen():
+    d = _g()._parse('{"addressed_to_me": 0.5, "action": "banana", "reason": "x"}')
+    assert d and d.action == "continue_listening"
+
+
+def test_broken_json_returns_none():
+    assert _g()._parse("not json at all") is None
+    assert _g()._parse('{"addressed_to_me": "high"}') is None  # wrong type + missing action
+
+
+def test_addressed_clamped():
+    d = _g()._parse('{"addressed_to_me": 1.7, "action": "respond", "reason": "x"}')
+    assert d.addressed_to_me == 1.0
+
+
+def test_wake_name_heuristic():
+    g = _g()
+    d = g._heuristic("hey robot what time is it")
+    assert d.action == "respond" and d.addressed_to_me >= 0.8
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+    print("gate json ok")

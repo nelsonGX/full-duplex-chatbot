@@ -1,0 +1,198 @@
+"""Floor controller (spec §4). The robot's manners live here.
+
+States: IDLE -> LISTENING -> PREPARING (speculating) -> SPEAKING -> YIELDING.
+
+- Speculate on material partials once a cheap addressing signal is present.
+- On turn end + gate=respond, finalize speculation and speak clause-by-clause.
+- Barge-in: user speech >=300 ms while SPEAKING -> finish current clause, cancel
+  the rest, inject "[assistant was interrupted; user heard only: '...']".
+- Backchannel-in ("mm", "yeah", <700 ms) while SPEAKING -> keep speaking.
+- Ignore: gate addressed_to_me < 0.5 -> stay LISTENING, log, TUI shows it.
+- Near-simultaneous start (<=250 ms into our turn) -> robot yields (subordinate).
+"""
+from __future__ import annotations
+
+import asyncio
+import time
+
+from .bus import EventBus
+from .config import settings
+from .context import Context
+from .events import (BargeIn, FloorState, GateDecision, T, TranscriptFinal,
+                     TranscriptPartial, TurnEndPredicted, VadEvent)
+from .gate import Gate
+from .logging_setup import get_logger
+from .metrics import metrics
+from .tts import TTSProvider
+
+log = get_logger("floor")
+
+_BACKCHANNELS = {"mm", "mmm", "mhm", "mm-hm", "uh-huh", "yeah", "yep", "yes", "ok",
+                 "okay", "right", "sure", "嗯", "喔", "哦", "對", "嗯嗯"}
+
+
+def is_backchannel(text: str) -> bool:
+    t = text.strip().lower().strip(".,!?。")
+    return t in _BACKCHANNELS
+
+
+class Floor:
+    IDLE, LISTENING, PREPARING, SPEAKING, YIELDING = "IDLE", "LISTENING", "PREPARING", "SPEAKING", "YIELDING"
+
+    def __init__(self, bus: EventBus, ctx: Context, gate: Gate, speculator, tts: TTSProvider, player) -> None:
+        self.bus = bus
+        self.ctx = ctx
+        self.gate = gate
+        self.spec = speculator
+        self.tts = tts
+        self.player = player
+        self.state = self.IDLE
+
+        # per-turn latches
+        self._final: str | None = None
+        self._gate: GateDecision | None = None
+        self._turn_conf: float = 0.0
+        self._turn_ready = False
+
+        # speaking/barge tracking
+        self._user_speaking = False
+        self._last_partial = ""
+        self._speak_task: asyncio.Task | None = None
+        self._barge = False
+        self._speak_started_at = 0.0
+        self._spoken: list[str] = []
+
+    async def _set_state(self, s: str) -> None:
+        if s != self.state:
+            self.state = s
+            await self.bus.publish(T.FLOOR_STATE, FloorState(s))
+            log.info("floor_state", state=s)
+
+    async def run(self) -> None:
+        await self._set_state(self.LISTENING)
+        await asyncio.gather(
+            self._on_vad(), self._on_partial(), self._on_final(),
+            self._on_turn(), self._on_gate(),
+        )
+
+    # ---- perception handlers ----
+    async def _on_vad(self) -> None:
+        async for ev in self.bus.subscribe(T.VAD):
+            assert isinstance(ev, VadEvent)
+            if ev.kind == "speech_start":
+                self._user_speaking = True
+                if self.state == self.SPEAKING:
+                    asyncio.create_task(self._barge_check(time.perf_counter()))
+            else:
+                self._user_speaking = False
+
+    async def _on_partial(self) -> None:
+        async for ev in self.bus.subscribe(T.ASR_PARTIAL):
+            assert isinstance(ev, TranscriptPartial)
+            self._last_partial = ev.text
+            if self.state in (self.LISTENING, self.PREPARING) and self.gate.quick_addressed(ev.text):
+                await self._set_state(self.PREPARING)
+                await self.spec.on_partial(ev.text)  # materiality-filtered inside
+
+    async def _on_final(self) -> None:
+        async for ev in self.bus.subscribe(T.ASR_FINAL):
+            assert isinstance(ev, TranscriptFinal)
+            self._final = ev.text
+            await self._maybe_speak()
+
+    async def _on_turn(self) -> None:
+        async for ev in self.bus.subscribe(T.TURN_END):
+            assert isinstance(ev, TurnEndPredicted)
+            self._turn_conf = ev.confidence
+            self._turn_ready = ev.confidence >= settings.turn_confidence_threshold
+            metrics.mark("user_end")  # end-of-user-speech clock starts here
+            await self._maybe_speak()
+
+    async def _on_gate(self) -> None:
+        async for ev in self.bus.subscribe(T.GATE):
+            assert isinstance(ev, GateDecision)
+            self._gate = ev
+            await self._maybe_speak()
+
+    # ---- decision ----
+    async def _maybe_speak(self) -> None:
+        if self.state == self.SPEAKING or self._speak_task:
+            return
+        if self._final is None or self._gate is None or not self._turn_ready:
+            return  # wait for all three: final transcript, gate decision, confident turn end
+
+        gate = self._gate
+        addressed = gate.addressed_to_me >= settings.addressed_respond_threshold
+        if gate.action == "ignore" or not addressed:
+            metrics.ignored_turns += 1
+            log.info("turn_ignored", addressed=round(gate.addressed_to_me, 2),
+                     reason=gate.reason, text=(self._final or "")[:60])
+            await self.bus.publish(T.FLOOR_STATE, FloorState("LISTENING (heard, not addressed to me)"))
+            self._reset_turn()
+            return
+        if gate.action in ("backchannel", "continue_listening"):
+            self._reset_turn()
+            return
+
+        self._speak_task = asyncio.create_task(self._speak(self._final))
+
+    def _reset_turn(self) -> None:
+        self._final = None
+        self._gate = None
+        self._turn_ready = False
+
+    # ---- speaking ----
+    async def _speak(self, final_text: str) -> None:
+        await self._set_state(self.SPEAKING)
+        self._barge = False
+        self._spoken = []
+        self._speak_started_at = time.perf_counter()
+        first = True
+        try:
+            async for clause in self.spec.finalize(final_text):
+                if self._barge:
+                    break
+                pcm = await self.tts.synth(clause)
+                fut = await self.player.play(pcm)
+                if first:
+                    ms = metrics.measure_from("user_end")
+                    if ms is not None:
+                        metrics.record_v2v(ms)
+                    first = False
+                played = await fut  # resolves when this clause finished (or False if cancelled)
+                if played:
+                    self._spoken.append(clause)
+                else:
+                    break
+        finally:
+            heard = " ".join(self._spoken)
+            self.ctx.add_assistant(heard, truncated=self._barge, heard=heard)
+            self._reset_turn()
+            self._speak_task = None
+            self._barge = False
+            await self._set_state(self.LISTENING)
+
+    async def _barge_check(self, started: float) -> None:
+        """User started talking while we speak. Decide barge-in vs backchannel."""
+        # near-simultaneous start -> yield immediately (subordinate persona)
+        if (started - self._speak_started_at) * 1000 <= settings.simultaneous_start_ms:
+            await self._do_barge("simultaneous_start")
+            return
+        await asyncio.sleep(settings.barge_in_ms / 1000)
+        if self._barge or self.state != self.SPEAKING:
+            return
+        # short + matches backchannel list -> keep speaking (backchannel-in)
+        dur_ms = (time.perf_counter() - started) * 1000
+        if is_backchannel(self._last_partial) and dur_ms < settings.backchannel_max_ms:
+            log.info("backchannel_in", text=self._last_partial)
+            return
+        if self._user_speaking or self._last_partial:
+            await self._do_barge("barge_in")
+
+    async def _do_barge(self, why: str) -> None:
+        self._barge = True
+        metrics.barge_ins += 1
+        log.info("barge_in", why=why, heard=" ".join(self._spoken)[:80])
+        await self.bus.publish(T.BARGE_IN, BargeIn())
+        await self._set_state(self.YIELDING)
+        await self.player.cancel()  # current clause already finished; drop the rest

@@ -20,6 +20,12 @@ log = get_logger("asr")
 AAI_URL = "wss://streaming.assemblyai.com/v3/ws?sample_rate=16000&format_turns=false"
 
 
+def _to_hant(text: str) -> str:
+    # AssemblyAI emits Simplified; we only care about zh/en. No-op on English.
+    from zhconv import convert
+    return convert(text, "zh-hant")
+
+
 class ASRProvider(ABC):
     @abstractmethod
     async def run(self) -> None: ...
@@ -66,7 +72,7 @@ class AssemblyAIASR(ASRProvider):
             msg = json.loads(raw)
             if msg.get("type") != "Turn":
                 continue
-            text = msg.get("transcript", "").strip()
+            text = _to_hant(msg.get("transcript", "").strip())
             if not text:
                 continue
             words = msg.get("words") or []

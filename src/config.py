@@ -15,8 +15,8 @@ class Settings(BaseSettings):
     # --- models ---
     cognition_model: str = "claude-sonnet-4-6"
     gating_model: str = "claude-haiku-4-5"
-    cartesia_voice_id: str = "794f9389-aac1-45b6-b726-9d9369183238"  # Cartesia default
-    edge_tts_voice: str = "en-US-AriaNeural"
+    cartesia_voice_id: str = "f8d7540d-80e2-46f3-8630-f04313b58e81"  # Cartesia default
+    edge_tts_voice: str = "zh-TW-HsiaoChenNeural"
 
     # --- persona / addressing ---
     robot_name: str = "Robot"

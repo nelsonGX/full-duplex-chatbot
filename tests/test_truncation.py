@@ -30,8 +30,10 @@ def test_history_gets_cache_breakpoint():
     ctx = Context()
     ctx.add_user("hello")
     blocks = ctx.message_blocks(current_partial="and the weather")
-    # last history msg carries the ephemeral cache_control; tail is a separate uncached msg
-    hist = blocks[0]
+    # few-shot examples come first (plain content), then history.
+    # Last history msg carries cache_control; tail is a separate uncached block at the end.
+    hist = blocks[-2]
+    assert isinstance(hist["content"], list)
     assert hist["content"][0]["cache_control"] == {"type": "ephemeral"}
     assert blocks[-1]["content"].endswith("and the weather")
 

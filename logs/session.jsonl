@@ -301,3 +301,78 @@ HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 {"model": "claude-sonnet-4-6", "in_t": 3, "out_t": 45, "cache_w": 54, "cache_r": 2818, "cost_usd": 0.001732, "total_usd": 0.0173, "event": "token_usage", "mono_ns": 290513589870400, "level": "info", "timestamp": "2026-07-04T12:49:31.096191Z"}
 {"ms": 6331.7, "event": "v2v_latency", "mono_ns": 290514251505300, "level": "info", "timestamp": "2026-07-04T12:49:31.757826Z"}
 {"state": "LISTENING", "event": "floor_state", "mono_ns": 290521670386900, "level": "info", "timestamp": "2026-07-04T12:49:39.176707Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 324, "out_t": 50, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000574, "total_usd": 0.0179, "event": "token_usage", "mono_ns": 290601562132800, "level": "info", "timestamp": "2026-07-04T12:50:59.068461Z"}
+{"addressed": 0.0, "action": "continue_listening", "reason": "Minimal acknowledgment/filler; no clear address, question, or request directed at me", "text": "\u55ef\u3002", "event": "gate_decision", "mono_ns": 290601562319400, "level": "info", "timestamp": "2026-07-04T12:50:59.068636Z"}
+{"addressed": 0.0, "reason": "Minimal acknowledgment/filler; no clear address, question, or request directed at me", "text": "\u55ef\u3002", "event": "turn_ignored", "mono_ns": 290601562394300, "level": "info", "timestamp": "2026-07-04T12:50:59.068710Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 324, "out_t": 45, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000549, "total_usd": 0.0184, "event": "token_usage", "mono_ns": 290639781780700, "level": "info", "timestamp": "2026-07-04T12:51:37.288101Z"}
+{"addressed": 0.0, "action": "continue_listening", "reason": "Minimal acknowledgment, no clear address to HelloBot or question posed", "text": "\u55ef\u3002", "event": "gate_decision", "mono_ns": 290639781873400, "level": "info", "timestamp": "2026-07-04T12:51:37.288189Z"}
+{"addressed": 0.0, "reason": "Minimal acknowledgment, no clear address to HelloBot or question posed", "text": "\u55ef\u3002", "event": "turn_ignored", "mono_ns": 290639781919700, "level": "info", "timestamp": "2026-07-04T12:51:37.288235Z"}
+WebSocket connection closed unexpectedly
+WebSocket connection closed unexpectedly
+WebSocket connection closed unexpectedly
+WebSocket connection closed unexpectedly
+WebSocket connection closed unexpectedly
+{"confidence": 0.976, "infer_ms": 14.2, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291095954650000, "level": "info", "timestamp": "2026-07-04T12:59:13.460979Z"}
+{"confidence": 0.978, "infer_ms": 12.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291127502179000, "level": "info", "timestamp": "2026-07-04T12:59:45.008519Z"}
+{"confidence": 0.976, "infer_ms": 13.1, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291127983441900, "level": "info", "timestamp": "2026-07-04T12:59:45.489766Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 328, "out_t": 48, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000568, "total_usd": 0.019, "event": "token_usage", "mono_ns": 291131428118600, "level": "info", "timestamp": "2026-07-04T12:59:48.934440Z"}
+{"addressed": 0.75, "action": "respond", "reason": "Open greeting question to the room asking how my day is; natural conversational opener inviting participation", "text": "\u4eca\u5929\u8fc7\u5f97\u597d\u5417\uff1f", "event": "gate_decision", "mono_ns": 291131428223200, "level": "info", "timestamp": "2026-07-04T12:59:48.934539Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 291131428299900, "level": "info", "timestamp": "2026-07-04T12:59:48.934615Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-sonnet-4-6", "in_t": 3, "out_t": 29, "cache_w": 2930, "cache_r": 0, "cost_usd": 0.011432, "total_usd": 0.0304, "event": "token_usage", "mono_ns": 291133273517200, "level": "info", "timestamp": "2026-07-04T12:59:50.779837Z"}
+{"ms": 6007.1, "event": "v2v_latency", "mono_ns": 291133990770900, "level": "info", "timestamp": "2026-07-04T12:59:51.497109Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 291139518193000, "level": "info", "timestamp": "2026-07-04T12:59:57.024516Z"}
+{"confidence": 0.959, "infer_ms": 13.9, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291148784125000, "level": "info", "timestamp": "2026-07-04T13:00:06.290453Z"}
+{"confidence": 0.975, "infer_ms": 16.7, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291149867856800, "level": "info", "timestamp": "2026-07-04T13:00:07.374184Z"}
+{"confidence": 0.977, "infer_ms": 14.1, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291151745066700, "level": "info", "timestamp": "2026-07-04T13:00:09.251401Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 351, "out_t": 48, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000591, "total_usd": 0.031, "event": "token_usage", "mono_ns": 291157392395300, "level": "info", "timestamp": "2026-07-04T13:00:14.898715Z"}
+{"addressed": 0.75, "action": "respond", "reason": "Open question to the room about their day; invitation for participation; no clear other conversational partner", "text": "\u4eca\u5929\u53bb\u4e86\u597d\u591a\u5730\u65b9\u554a\uff0c\u521a\u4ece\u4e0a\u6d77\u56de\u6765\u3002", "event": "gate_decision", "mono_ns": 291157392491100, "level": "info", "timestamp": "2026-07-04T13:00:14.898807Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 291157392559700, "level": "info", "timestamp": "2026-07-04T13:00:14.898875Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-sonnet-4-6", "in_t": 3, "out_t": 29, "cache_w": 53, "cache_r": 2930, "cost_usd": 0.001522, "total_usd": 0.0325, "event": "token_usage", "mono_ns": 291159840506200, "level": "info", "timestamp": "2026-07-04T13:00:17.346827Z"}
+{"ms": 8849.8, "event": "v2v_latency", "mono_ns": 291160595187200, "level": "info", "timestamp": "2026-07-04T13:00:18.101508Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 291164040339000, "level": "info", "timestamp": "2026-07-04T13:00:21.546663Z"}
+{"state": "PREPARING", "event": "floor_state", "mono_ns": 291168103362600, "level": "info", "timestamp": "2026-07-04T13:00:25.609683Z"}
+{"partial": "\u6ca1\u4ec0\u4e48\u3002", "event": "speculate", "mono_ns": 291168103465300, "level": "info", "timestamp": "2026-07-04T13:00:25.609781Z"}
+{"addressed": 0.8, "action": "respond", "reason": "continuation after robot speech (fast gate)", "text": "\u6ca1\u4ec0\u4e48\u3002", "event": "gate_precompute", "mono_ns": 291168103586600, "level": "info", "timestamp": "2026-07-04T13:00:25.609903Z"}
+{"confidence": 0.978, "infer_ms": 22.8, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291169073749100, "level": "info", "timestamp": "2026-07-04T13:00:26.580074Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-sonnet-4-6", "in_t": 11, "out_t": 42, "cache_w": 30, "cache_r": 2983, "cost_usd": 0.00167, "total_usd": 0.0342, "event": "token_usage", "mono_ns": 291170212004400, "level": "info", "timestamp": "2026-07-04T13:00:27.718326Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 355, "out_t": 56, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000635, "total_usd": 0.0348, "event": "token_usage", "mono_ns": 291173914419700, "level": "info", "timestamp": "2026-07-04T13:00:31.420740Z"}
+{"addressed": 0.0, "action": "ignore", "reason": "Two humans in casual conversation about travel. No question, request, or address to me. Natural back-and-forth between them.", "text": "\u4e5f\u6ca1\u4ec0\u4e48\u4e8b\uff0c\u5c31\u662f\u53bb\u73a9\u3002", "event": "gate_decision", "mono_ns": 291173914512700, "level": "info", "timestamp": "2026-07-04T13:00:31.420828Z"}
+{"addressed": 0.0, "reason": "Two humans in casual conversation about travel. No question, request, or address to me. Natural back-and-forth between them.", "text": "\u4e5f\u6ca1\u4ec0\u4e48\u4e8b\uff0c\u5c31\u662f\u53bb\u73a9\u3002", "event": "turn_ignored", "mono_ns": 291173914558000, "level": "info", "timestamp": "2026-07-04T13:00:31.420874Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 291251443080300, "level": "info", "timestamp": "2026-07-04T13:01:48.949405Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 291251444418800, "level": "info", "timestamp": "2026-07-04T13:01:48.950738Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 291251444494200, "level": "info", "timestamp": "2026-07-04T13:01:48.950810Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 291251447454100, "level": "info", "timestamp": "2026-07-04T13:01:48.953774Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 291251447508900, "level": "info", "timestamp": "2026-07-04T13:01:48.953825Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 291251450373200, "level": "warning", "timestamp": "2026-07-04T13:01:48.956693Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 291251450517300, "level": "warning", "timestamp": "2026-07-04T13:01:48.956833Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 291251481857200, "level": "info", "timestamp": "2026-07-04T13:01:48.988182Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 291252892627800, "level": "info", "timestamp": "2026-07-04T13:01:50.398950Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 291253477572300, "level": "info", "timestamp": "2026-07-04T13:01:50.983896Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 291253477878200, "level": "info", "timestamp": "2026-07-04T13:01:50.984195Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpxehnxzjf\\u.wav", "event": "fake_audio_done", "mono_ns": 291253485240100, "level": "info", "timestamp": "2026-07-04T13:01:50.991565Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291253494026700, "level": "info", "timestamp": "2026-07-04T13:01:51.000348Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 291253494204000, "level": "info", "timestamp": "2026-07-04T13:01:51.000520Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 291253494252500, "level": "info", "timestamp": "2026-07-04T13:01:51.000568Z"}
+{"ms": 1030.9, "event": "v2v_latency", "mono_ns": 291254525038000, "level": "info", "timestamp": "2026-07-04T13:01:52.031359Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 291254525123700, "level": "info", "timestamp": "2026-07-04T13:01:52.031439Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 291254644164600, "level": "info", "timestamp": "2026-07-04T13:01:52.150496Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 291254941679200, "level": "info", "timestamp": "2026-07-04T13:01:52.448005Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 291254942032000, "level": "info", "timestamp": "2026-07-04T13:01:52.448351Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpd4cvo7zr\\u.wav", "event": "fake_audio_done", "mono_ns": 291254951585700, "level": "info", "timestamp": "2026-07-04T13:01:52.457908Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 291254960991000, "level": "info", "timestamp": "2026-07-04T13:01:52.467313Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 291254961224500, "level": "info", "timestamp": "2026-07-04T13:01:52.467541Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 291254961268500, "level": "info", "timestamp": "2026-07-04T13:01:52.467584Z"}
+HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{"model": "claude-haiku-4-5", "in_t": 324, "out_t": 64, "cache_w": 0, "cache_r": 0, "cost_usd": 0.000644, "total_usd": 0.0355, "event": "token_usage", "mono_ns": 291260587739700, "level": "info", "timestamp": "2026-07-04T13:01:58.094060Z"}
+{"addressed": 0.0, "action": "continue_listening", "reason": "Minimal acknowledgment ('mm-hmm') with no question, request, or clear direction. Likely a back-channel signal in ongoing conversation between others.", "text": "\u55ef\u3002", "event": "gate_decision", "mono_ns": 291260587875400, "level": "info", "timestamp": "2026-07-04T13:01:58.094192Z"}
+{"addressed": 0.0, "reason": "Minimal acknowledgment ('mm-hmm') with no question, request, or clear direction. Likely a back-channel signal in ongoing conversation between others.", "text": "\u55ef\u3002", "event": "turn_ignored", "mono_ns": 291260587934400, "level": "info", "timestamp": "2026-07-04T13:01:58.094250Z"}
+{"err": "mediapipe.solutions.face_mesh is unavailable in this MediaPipe build", "event": "vision_unavailable", "mono_ns": 291262979281900, "level": "warning", "timestamp": "2026-07-04T13:02:00.485606Z"}
+{"hit_rate": 1.0, "p50_ms": 6331.7329, "turns": 5, "event": "metrics_report", "mono_ns": 291294530527000, "level": "info", "timestamp": "2026-07-04T13:02:32.036853Z"}

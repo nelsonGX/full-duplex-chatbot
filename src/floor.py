@@ -18,8 +18,8 @@ import time
 from .bus import EventBus
 from .config import settings
 from .context import Context
-from .events import (BargeIn, FloorState, GateDecision, T, TranscriptFinal,
-                     TranscriptPartial, TurnEndPredicted, VadEvent)
+from .events import (BargeIn, FloorState, GateDecision, SpeechChunk, T,
+                     TranscriptFinal, TranscriptPartial, TurnEndPredicted, VadEvent)
 from .gate import Gate
 from .logging_setup import get_logger
 from .metrics import metrics
@@ -61,6 +61,7 @@ class Floor:
         self._barge = False
         self._speak_started_at = 0.0
         self._spoken: list[str] = []
+        self._turn_id = 0
 
     async def _set_state(self, s: str) -> None:
         if s != self.state:
@@ -153,6 +154,7 @@ class Floor:
         self._barge = False
         self._spoken = []
         self._speak_started_at = time.perf_counter()
+        self._turn_id += 1
         first = True
         try:
             async for clause in self.spec.finalize(final_text):
@@ -161,6 +163,7 @@ class Floor:
                 played, first = await self._play_clause(clause, first)
                 if played:
                     self._spoken.append(clause)
+                    await self.bus.publish(T.SPEECH_CHUNK, SpeechChunk(clause, self._turn_id))
                 else:
                     break
         finally:

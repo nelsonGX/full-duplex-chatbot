@@ -2,7 +2,7 @@
 
 Conservative bias: butting into a human-human conversation is worse than missing
 being addressed. With no name mention, no gaze, and no recent robot turn,
-addressed_to_me is capped at 0.6. Invalid JSON is retried once, then falls back
+addressed_to_me is capped below the respond threshold. Invalid JSON is retried once, then falls back
 to a local heuristic. `quick_addressed()` is a no-LLM signal the floor uses to
 decide whether to *speculate* during partials (the real decision waits for Haiku).
 """
@@ -31,18 +31,22 @@ _SYSTEM = f"""You decide whether the last utterance in a room is addressed to {s
 a robot participant in the conversation. Output ONLY minified JSON, no prose:
 {{"addressed_to_me": <0..1>, "action": "respond|backchannel|continue_listening|ignore", "reason": "<short>"}}
 Rules:
-- You are a participant in the room, not a request/response machine. If a question is asked to
-  the room, or someone brings up a topic you can contribute to, treat that as addressed to you.
+- You are a participant in the room, but you should only speak when there is evidence that
+  the utterance is directed at you or openly invites you to answer.
 - Two humans clearly talking to each other (back-and-forth, facing each other) = ignore.
-  But general remarks, questions to the room, or pauses that invite participation are fair game.
-- Err slightly toward responding. A missed response is more unnatural than a brief interjection.
+  General remarks, status updates, travel stories, and narrative statements are ignore unless
+  your name, gaze, a direct question/request, or recent robot turn makes you the target.
+- False positives are worse than false negatives. Err toward listening when uncertain.
 - Signals for being addressed (any one is enough):
   * Your name ("{settings.robot_name}") or wake words
-  * A question asked aloud (who, what, how, why, where, when, can you, what do you, etc.)
+  * A direct question or request (who, what, how, why, where, when, can you, what do you, etc.)
   * A request for help, explanation, or information
   * Someone greeting you or the room
   * Continuation after you just spoke (within ~5 seconds)
-  * Any utterance where no other specific person is clearly the target"""
+Examples:
+- "Today I went to many places; I just got back from Shanghai." => ignore
+- "\u4eca\u5929\u53bb\u4e86\u597d\u591a\u5730\u65b9\u554a\uff0c\u521a\u4ece\u4e0a\u6d77\u56de\u6765\u3002" => ignore
+- "\u4f60\u6709\u542c\u5230\u6211\u521a\u521a\u8bf4\u4ec0\u4e48\u5417\uff1f" => respond"""
 
 
 class GateSchema(BaseModel):
@@ -68,26 +72,32 @@ class Gate:
         low = text.lower()
         has_question_word = any(x in low for x in (
             "what", "how", "who", "where", "when", "why", "which",
-            "ä»€éº¼", "ä»€ä¹ˆ", "æ€Žéº¼", "æ€Žä¹ˆ", "èª°", "è°", "å“ªè£¡", "å“ªé‡Œ",
-            "å“ªå€‹", "å“ªä¸ª", "ç‚ºå•¥", "ä¸ºå•¥", "ä½•æ™‚", "ä½•æ—¶",
+            "\u4ec0\u9ebc", "\u4ec0\u4e48", "\u600e\u9ebc", "\u600e\u4e48", "\u8ab0", "\u8c01",
+            "\u54ea\u88e1", "\u54ea\u91cc", "\u54ea\u500b", "\u54ea\u4e2a", "\u70ba\u5565",
+            "\u4e3a\u5565", "\u4f55\u6642", "\u4f55\u65f6",
         ))
-        has_question_marker = any(x in low for x in ("?", "ï¼Ÿ", "å—Ž", "å—", "å‘¢"))
-        has_you = any(x in low for x in ("you", "ä½ ", "å¦³", "æ‚¨"))
+        has_question_marker = any(x in low for x in ("?", "\uff1f", "\u55ce", "\u5417"))
+        if any(x in low for x in ("\u6ca1\u4ec0\u4e48", "\u6c92\u4ec0\u9ebc", "\u6ca1\u5565")):
+            has_question_word = False
+        has_you = any(x in low for x in ("you", "\u4f60", "\u59b3", "\u60a8"))
         greeting = _has_english_word(low, ("hello", "hi", "hey")) or any(x in low for x in (
-            "ä½ å¥½", "æ‚¨å¥½", "å—¨", "å“ˆå›‰", "å“ˆå•°",
+            "\u4f60\u597d", "\u60a8\u597d", "\u55e8", "\u54c8\u56c9", "\u54c8\u56c9",
         ))
         request = any(x in low for x in (
             "can you", "could you", "would you", "what do you", "how are",
             "help", "tell me", "show me", "explain", "what is", "what's",
             "how do", "how's", "i need", "i want",
-            "å¯ä»¥", "èƒ½", "èƒ½ä¸èƒ½", "å¯ä¸å¯ä»¥", "å¹«", "å¸®",
-            "è¦ºå¾—", "è§‰å¾—", "å–œæ­¡", "å–œæ¬¢", "å‘Šè¨´", "å‘Šè¯‰", "æ•™æˆ‘", "è§£é‡‹", "è§£é‡Š",
+            "\u80fd\u4e0d\u80fd", "\u53ef\u4e0d\u53ef\u4ee5", "\u5e6b", "\u5e2e",
+            "\u544a\u8a34", "\u544a\u8bc9", "\u6559\u6211", "\u89e3\u91cb", "\u89e3\u91ca",
+        ))
+        opinion_or_ability = any(x in low for x in (
+            "\u53ef\u4ee5", "\u80fd", "\u89ba\u5f97", "\u89c9\u5f97", "\u559c\u6b61", "\u559c\u6b22",
         ))
         attention = (
             _has_english_word(low, ("hey", "listen", "um"))
             or any(x in low for x in (
                 "ok so", "so uh",
-                "é‚£å€‹", "é‚£ä¸ª", "æ¬¸", "è¯¶", "å–‚",
+                "\u90a3\u500b", "\u90a3\u4e2a", "\u6b38", "\u8bf6", "\u5582",
             ))
         )
         return (
@@ -96,7 +106,7 @@ class Gate:
             or greeting
             or request
             or (attention and has_question_word)
-            or (has_you and (has_question_word or request))
+            or (has_you and (has_question_word or request or opinion_or_ability))
         )
 
     def quick_addressed(self, text: str) -> bool:

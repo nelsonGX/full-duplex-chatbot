@@ -21,6 +21,7 @@ dependencies = [
     "onnxruntime>=1.27.0",
     "huggingface-hub>=1.22.0",
     "opencv-python>=5.0.0.93",
+    "mediapipe>=0.10.35",
 ]
 
 [project.optional-dependencies]

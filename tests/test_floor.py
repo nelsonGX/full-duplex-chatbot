@@ -34,6 +34,36 @@ class FakePlayer:
         self.cancelled = True
 
 
+class OneClauseSpec:
+    def __init__(self):
+        self.finalized = []
+
+    async def finalize(self, final_text):
+        self.finalized.append(final_text)
+        yield f"reply to {final_text}"
+
+    async def on_partial(self, text):
+        pass
+
+
+class BlockingPlayer(FakePlayer):
+    def __init__(self):
+        super().__init__()
+        self.futures = []
+
+    async def play(self, pcm):
+        loop = asyncio.get_running_loop()
+        fut = loop.create_future()
+        self.futures.append(fut)
+        return fut
+
+    def finish_next(self):
+        for fut in self.futures:
+            if not fut.done():
+                fut.set_result(True)
+                return
+        raise AssertionError("no pending playback future")
+
 def _floor():
     bus = EventBus()
     ctx = Context()
@@ -88,6 +118,46 @@ def test_waits_for_all_three_signals():
     f = asyncio.run(go())
     assert f._speak_task is None  # did not speak
 
+
+def test_turn_arriving_while_speaking_is_not_cleared():
+    async def wait_for(predicate):
+        for _ in range(50):
+            if predicate():
+                return
+            await asyncio.sleep(0)
+        raise AssertionError("timed out waiting for condition")
+
+    async def go():
+        bus = EventBus()
+        ctx = Context()
+        spec = OneClauseSpec()
+        player = BlockingPlayer()
+        f = Floor(bus, ctx, gate=None, speculator=spec, tts=FakeTTS(), player=player)
+        f._final = "first turn"
+        f._turn_ready = True
+        f._gate = GateDecision(0.9, "respond", "first")
+        await f._maybe_speak()
+        first_task = f._speak_task
+        await wait_for(lambda: len(player.futures) == 1)
+
+        f._final = "second turn"
+        f._turn_ready = True
+        f._gate = GateDecision(0.9, "respond", "second")
+        await f._maybe_speak()
+        assert f._speak_task is first_task
+
+        player.finish_next()
+        await first_task
+        await wait_for(lambda: f._speak_task is not None)
+        second_task = f._speak_task
+        await wait_for(lambda: len(player.futures) == 2)
+        player.finish_next()
+        await second_task
+        return spec.finalized, ctx
+
+    finalized, ctx = asyncio.run(go())
+    assert finalized == ["first turn", "second turn"]
+    assert sum(1 for t in ctx.history if t.role == "assistant") == 2
 
 def test_barge_sets_yielding_and_cancels():
     async def go():

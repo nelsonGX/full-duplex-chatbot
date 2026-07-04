@@ -141,7 +141,12 @@ class Floor:
             self._reset_turn()
             return
 
-        self._speak_task = asyncio.create_task(self._speak(self._final))
+        final_text = self._final
+        # Consume the completed turn before speaking. New ASR/gate events can
+        # arrive while playback is active; those must remain pending after this
+        # response finishes instead of being cleared by the speaking cleanup.
+        self._reset_turn()
+        self._speak_task = asyncio.create_task(self._speak(final_text))
 
     def _reset_turn(self) -> None:
         self._final = None
@@ -169,10 +174,10 @@ class Floor:
         finally:
             heard = " ".join(self._spoken)
             self.ctx.add_assistant(heard, truncated=self._barge, heard=heard)
-            self._reset_turn()
             self._speak_task = None
             self._barge = False
             await self._set_state(self.LISTENING)
+            await self._maybe_speak()
 
     async def _play_clause(self, clause: str, first: bool) -> tuple[bool, bool]:
         """Stream one clause to playback. Returns (fully_played, first_flag)."""

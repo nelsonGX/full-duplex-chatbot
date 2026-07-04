@@ -9,6 +9,7 @@ decide whether to *speculate* during partials (the real decision waits for Haiku
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections import deque
 
@@ -22,14 +23,26 @@ from .logging_setup import get_logger
 
 log = get_logger("gate")
 
+
+def _has_english_word(text: str, words: tuple[str, ...]) -> bool:
+    return any(re.search(rf"(?<![a-z]){re.escape(word)}(?![a-z])", text) for word in words)
+
 _SYSTEM = f"""You decide whether the last utterance in a room is addressed to {settings.robot_name},
-a robot participant. Output ONLY minified JSON, no prose:
+a robot participant in the conversation. Output ONLY minified JSON, no prose:
 {{"addressed_to_me": <0..1>, "action": "respond|backchannel|continue_listening|ignore", "reason": "<short>"}}
 Rules:
-- Two humans talking to each other = ignore, even if the topic is relevant to you.
-- False positives (butting in) are far worse than false negatives. Bias conservative.
-- Signals for being addressed: your name ("{settings.robot_name}"), being asked a question,
-  second-person address after you just spoke."""
+- You are a participant in the room, not a request/response machine. If a question is asked to
+  the room, or someone brings up a topic you can contribute to, treat that as addressed to you.
+- Two humans clearly talking to each other (back-and-forth, facing each other) = ignore.
+  But general remarks, questions to the room, or pauses that invite participation are fair game.
+- Err slightly toward responding. A missed response is more unnatural than a brief interjection.
+- Signals for being addressed (any one is enough):
+  * Your name ("{settings.robot_name}") or wake words
+  * A question asked aloud (who, what, how, why, where, when, can you, what do you, etc.)
+  * A request for help, explanation, or information
+  * Someone greeting you or the room
+  * Continuation after you just spoke (within ~5 seconds)
+  * Any utterance where no other specific person is clearly the target"""
 
 
 class GateSchema(BaseModel):
@@ -53,19 +66,42 @@ class Gate:
 
     def _looks_like_direct_prompt(self, text: str) -> bool:
         low = text.lower()
-        has_question = any(x in low for x in ("?", "？", "嗎", "吗", "呢"))
-        has_you = any(x in low for x in ("you", "你", "妳", "您"))
-        greeting = any(x in low for x in ("hello", "hi", "hey", "你好", "您好"))
-        request = any(x in low for x in (
-            "can you", "could you", "would you", "what do you", "how are you",
-            "可以", "能", "能不能", "可不可以",
-            "覺得", "觉得", "喜歡", "喜欢",
+        has_question_word = any(x in low for x in (
+            "what", "how", "who", "where", "when", "why", "which",
+            "ä»€éº¼", "ä»€ä¹ˆ", "æ€Žéº¼", "æ€Žä¹ˆ", "èª°", "è°", "å“ªè£¡", "å“ªé‡Œ",
+            "å“ªå€‹", "å“ªä¸ª", "ç‚ºå•¥", "ä¸ºå•¥", "ä½•æ™‚", "ä½•æ—¶",
         ))
-        return (has_you and (has_question or request or greeting)) or (greeting and has_question)
+        has_question_marker = any(x in low for x in ("?", "ï¼Ÿ", "å—Ž", "å—", "å‘¢"))
+        has_you = any(x in low for x in ("you", "ä½ ", "å¦³", "æ‚¨"))
+        greeting = _has_english_word(low, ("hello", "hi", "hey")) or any(x in low for x in (
+            "ä½ å¥½", "æ‚¨å¥½", "å—¨", "å“ˆå›‰", "å“ˆå•°",
+        ))
+        request = any(x in low for x in (
+            "can you", "could you", "would you", "what do you", "how are",
+            "help", "tell me", "show me", "explain", "what is", "what's",
+            "how do", "how's", "i need", "i want",
+            "å¯ä»¥", "èƒ½", "èƒ½ä¸èƒ½", "å¯ä¸å¯ä»¥", "å¹«", "å¸®",
+            "è¦ºå¾—", "è§‰å¾—", "å–œæ­¡", "å–œæ¬¢", "å‘Šè¨´", "å‘Šè¯‰", "æ•™æˆ‘", "è§£é‡‹", "è§£é‡Š",
+        ))
+        attention = (
+            _has_english_word(low, ("hey", "listen", "um"))
+            or any(x in low for x in (
+                "ok so", "so uh",
+                "é‚£å€‹", "é‚£ä¸ª", "æ¬¸", "è¯¶", "å–‚",
+            ))
+        )
+        return (
+            has_question_word
+            or has_question_marker
+            or greeting
+            or request
+            or (attention and has_question_word)
+            or (has_you and (has_question_word or request))
+        )
 
     def quick_addressed(self, text: str) -> bool:
         """Cheap local signal for buffered speculation/precomputed gating."""
-        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 3.0
+        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 5.0
         return (
             self._has_wake_name(text)
             or self._gaze_on
@@ -74,13 +110,16 @@ class Gate:
         )
 
     def _fast_decision(self, text: str) -> GateDecision | None:
-        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 3.0
+        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 5.0
+        direct = self._looks_like_direct_prompt(text)
         if self._has_wake_name(text):
             return GateDecision(0.9, "respond", "wake-name (fast gate)")
+        if self._gaze_on and direct:
+            return GateDecision(0.85, "respond", "gaze plus direct prompt (fast gate)")
         if recent_turn:
-            return GateDecision(0.7, "respond", "continuation after robot speech (fast gate)")
-        if self._gaze_on and self._looks_like_direct_prompt(text):
-            return GateDecision(0.7, "respond", "gaze plus direct prompt (fast gate)")
+            return GateDecision(0.8, "respond", "continuation after robot speech (fast gate)")
+        if direct:
+            return GateDecision(0.7, "respond", "direct prompt (fast gate)")
         return None
 
     async def run(self) -> None:
@@ -144,8 +183,13 @@ class Gate:
         await asyncio.gather(gaze(), playback())
 
     def _no_signal(self, text: str) -> bool:
-        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 3.0
-        return not (self._has_wake_name(text) or self._gaze_on or recent_turn)
+        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 5.0
+        return not (
+            self._has_wake_name(text)
+            or self._gaze_on
+            or recent_turn
+            or self._looks_like_direct_prompt(text)
+        )
 
     async def _decide(self, text: str, log_event: str = "gate_decision") -> GateDecision:
         fast = self._fast_decision(text)
@@ -209,6 +253,8 @@ class Gate:
     def _heuristic(self, text: str) -> GateDecision:
         if self._has_wake_name(text):
             return GateDecision(0.9, "respond", "wake-name (heuristic)")
-        if (time.perf_counter() - self._robot_spoke_at) < 3.0:
-            return GateDecision(0.7, "respond", "continuation (heuristic)")
+        if (time.perf_counter() - self._robot_spoke_at) < 5.0:
+            return GateDecision(0.8, "respond", "continuation (heuristic)")
+        if self._looks_like_direct_prompt(text):
+            return GateDecision(0.65, "respond", "direct prompt (heuristic)")
         return GateDecision(0.4, "continue_listening", "no signal (heuristic)")

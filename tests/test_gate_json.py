@@ -39,9 +39,14 @@ def test_wake_name_heuristic():
     assert d.action == "respond" and d.addressed_to_me >= 0.8
 
 
+def test_quick_addressed_does_not_match_hi_inside_him():
+    g = _g()
+    assert not g.quick_addressed("so anyway i told him it was fine")
+
+
 def test_quick_addressed_recognizes_direct_chinese_prompt():
     g = _g()
-    assert g.quick_addressed("Hello，你喜歡吃麥當勞嗎？")
+    assert g.quick_addressed("Hello\uff0c\u4f60\u559c\u6b61\u5403\u9ea5\u7576\u52de\u55ce\uff1f")
 
 
 def test_precomputed_gate_is_reused_for_matching_final():

@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     barge_in_ms: int = 300
     backchannel_max_ms: int = 700
     simultaneous_start_ms: int = 250
-    addressed_cap_no_signal: float = 0.6
+    addressed_cap_no_signal: float = 0.75
     addressed_respond_threshold: float = 0.5
 
     # --- feature flags ---

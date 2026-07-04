@@ -51,3 +51,242 @@ HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 {"ms": 3214.0, "event": "v2v_latency", "mono_ns": 288842843673700, "level": "info", "timestamp": "2026-07-04T12:21:40.350000Z"}
 {"state": "LISTENING", "event": "floor_state", "mono_ns": 288851058259700, "level": "info", "timestamp": "2026-07-04T12:21:48.564581Z"}
 {"hit_rate": 1.0, "p50_ms": 4510.1537499999995, "turns": 2, "event": "metrics_report", "mono_ns": 288855571844800, "level": "info", "timestamp": "2026-07-04T12:21:53.078168Z"}
+unhandled exception during asyncio.run() shutdown
+task: <Task finished name='Task-2' coro=<_tui() done, defined at E:\program things\PyThon\full-duplex-chatbot\src\main.py:43> exception=UnicodeEncodeError('charmap', '██████████', 0, 10, 'character maps to <undefined>')>
+Traceback (most recent call last):
+  File "E:\program things\PyThon\full-duplex-chatbot\src\main.py", line 194, in _tui
+    await asyncio.gather(
+    ...<6 lines>...
+    )
+  File "E:\program things\PyThon\full-duplex-chatbot\src\main.py", line 145, in pump
+    async for ev in bus.subscribe(topic):
+        fn(ev)
+  File "E:\program things\PyThon\full-duplex-chatbot\src\bus.py", line 29, in subscribe
+    yield await q.get()
+          ^^^^^^^^^^^^^
+  File "C:\Users\nelson\AppData\Roaming\uv\python\cpython-3.13.3-windows-x86_64-none\Lib\asyncio\queues.py", line 186, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "E:\program things\PyThon\full-duplex-chatbot\src\main.py", line 189, in _tui
+    with Live(render(), refresh_per_second=12, transient=False) as live:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\live.py", line 193, in __exit__
+    self.stop()
+    ~~~~~~~~~^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\live.py", line 162, in stop
+    with self.console:
+         ^^^^^^^^^^^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\console.py", line 864, in __exit__
+    self._exit_buffer()
+    ~~~~~~~~~~~~~~~~~^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\console.py", line 820, in _exit_buffer
+    self._check_buffer()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\console.py", line 2055, in _check_buffer
+    self._write_buffer()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\console.py", line 2091, in _write_buffer
+    legacy_windows_render(buffer, LegacyWindowsTerm(self.file))
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\_windows_renderer.py", line 17, in legacy_windows_render
+    term.write_styled(text, style)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\_win32_console.py", line 441, in write_styled
+    self.write_text(text)
+    ~~~~~~~~~~~~~~~^^^^^^
+  File "E:\program things\PyThon\full-duplex-chatbot\.venv\Lib\site-packages\rich\_win32_console.py", line 402, in write_text
+    self.write(text)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\nelson\AppData\Roaming\uv\python\cpython-3.13.3-windows-x86_64-none\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-9: character maps to <undefined>
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289173338007700, "level": "info", "timestamp": "2026-07-04T12:27:10.844333Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289173339550900, "level": "info", "timestamp": "2026-07-04T12:27:10.845872Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289173339628900, "level": "info", "timestamp": "2026-07-04T12:27:10.845945Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289173341434800, "level": "info", "timestamp": "2026-07-04T12:27:10.847753Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289173341475600, "level": "info", "timestamp": "2026-07-04T12:27:10.847791Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289173343327000, "level": "warning", "timestamp": "2026-07-04T12:27:10.849645Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289173343432100, "level": "warning", "timestamp": "2026-07-04T12:27:10.849748Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289173365016900, "level": "info", "timestamp": "2026-07-04T12:27:10.871336Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289174711848800, "level": "info", "timestamp": "2026-07-04T12:27:12.218172Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289175327597500, "level": "info", "timestamp": "2026-07-04T12:27:12.833924Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289175327945400, "level": "info", "timestamp": "2026-07-04T12:27:12.834262Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpwutgnptm\\u.wav", "event": "fake_audio_done", "mono_ns": 289175334755000, "level": "info", "timestamp": "2026-07-04T12:27:12.841081Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289175343855800, "level": "info", "timestamp": "2026-07-04T12:27:12.850178Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289175344033900, "level": "info", "timestamp": "2026-07-04T12:27:12.850351Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289175344084600, "level": "info", "timestamp": "2026-07-04T12:27:12.850400Z"}
+{"ms": 784.5, "event": "v2v_latency", "mono_ns": 289176128546100, "level": "info", "timestamp": "2026-07-04T12:27:13.634872Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289176128655200, "level": "info", "timestamp": "2026-07-04T12:27:13.634971Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289176224287000, "level": "info", "timestamp": "2026-07-04T12:27:13.730609Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289176534120800, "level": "info", "timestamp": "2026-07-04T12:27:14.040449Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289176534579300, "level": "info", "timestamp": "2026-07-04T12:27:14.040900Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp1osu58y6\\u.wav", "event": "fake_audio_done", "mono_ns": 289176542774300, "level": "info", "timestamp": "2026-07-04T12:27:14.049099Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289176550549900, "level": "info", "timestamp": "2026-07-04T12:27:14.056872Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289176550711400, "level": "info", "timestamp": "2026-07-04T12:27:14.057028Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 289176550751800, "level": "info", "timestamp": "2026-07-04T12:27:14.057068Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289202554479800, "level": "info", "timestamp": "2026-07-04T12:27:40.060803Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289202556037400, "level": "info", "timestamp": "2026-07-04T12:27:40.062359Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289202556146900, "level": "info", "timestamp": "2026-07-04T12:27:40.062463Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289202558561700, "level": "info", "timestamp": "2026-07-04T12:27:40.064883Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289202558622700, "level": "info", "timestamp": "2026-07-04T12:27:40.064938Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289202560692100, "level": "warning", "timestamp": "2026-07-04T12:27:40.067012Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289202560808800, "level": "warning", "timestamp": "2026-07-04T12:27:40.067124Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289202585465800, "level": "info", "timestamp": "2026-07-04T12:27:40.091787Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289204157692800, "level": "info", "timestamp": "2026-07-04T12:27:41.664018Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289204820638500, "level": "info", "timestamp": "2026-07-04T12:27:42.326964Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289204821006100, "level": "info", "timestamp": "2026-07-04T12:27:42.327323Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpws1jouxb\\u.wav", "event": "fake_audio_done", "mono_ns": 289204829888100, "level": "info", "timestamp": "2026-07-04T12:27:42.336209Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289204841995200, "level": "info", "timestamp": "2026-07-04T12:27:42.348320Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289204842221000, "level": "info", "timestamp": "2026-07-04T12:27:42.348538Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289204842335100, "level": "info", "timestamp": "2026-07-04T12:27:42.348651Z"}
+{"ms": 846.0, "event": "v2v_latency", "mono_ns": 289205688177600, "level": "info", "timestamp": "2026-07-04T12:27:43.194504Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289205688290200, "level": "info", "timestamp": "2026-07-04T12:27:43.194606Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289205789882800, "level": "info", "timestamp": "2026-07-04T12:27:43.296206Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289206106172200, "level": "info", "timestamp": "2026-07-04T12:27:43.612498Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289206106521800, "level": "info", "timestamp": "2026-07-04T12:27:43.612838Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpz6l0whd2\\u.wav", "event": "fake_audio_done", "mono_ns": 289206115448400, "level": "info", "timestamp": "2026-07-04T12:27:43.621773Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289206124103000, "level": "info", "timestamp": "2026-07-04T12:27:43.630425Z"}
+{"addressed": 0.7, "action": "respond", "reason": "direct prompt (fast gate)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289206124273300, "level": "info", "timestamp": "2026-07-04T12:27:43.630589Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289206124320500, "level": "info", "timestamp": "2026-07-04T12:27:43.630636Z"}
+{"ms": 20.3, "event": "v2v_latency", "mono_ns": 289206144590700, "level": "info", "timestamp": "2026-07-04T12:27:43.650910Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289206144692600, "level": "info", "timestamp": "2026-07-04T12:27:43.651008Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289256075215200, "level": "info", "timestamp": "2026-07-04T12:28:33.581537Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289256076692100, "level": "info", "timestamp": "2026-07-04T12:28:33.583011Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289256076780200, "level": "info", "timestamp": "2026-07-04T12:28:33.583096Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289256078708300, "level": "info", "timestamp": "2026-07-04T12:28:33.585026Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289256078751900, "level": "info", "timestamp": "2026-07-04T12:28:33.585068Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289256081767500, "level": "warning", "timestamp": "2026-07-04T12:28:33.588089Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289256082214700, "level": "warning", "timestamp": "2026-07-04T12:28:33.588536Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289256111503100, "level": "info", "timestamp": "2026-07-04T12:28:33.617826Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289257607174300, "level": "info", "timestamp": "2026-07-04T12:28:35.113505Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289258274019600, "level": "info", "timestamp": "2026-07-04T12:28:35.780349Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289258274419300, "level": "info", "timestamp": "2026-07-04T12:28:35.780736Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpnjd3irkh\\u.wav", "event": "fake_audio_done", "mono_ns": 289258281916600, "level": "info", "timestamp": "2026-07-04T12:28:35.788238Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289258293673800, "level": "info", "timestamp": "2026-07-04T12:28:35.799995Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289258293868500, "level": "info", "timestamp": "2026-07-04T12:28:35.800185Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289258293948100, "level": "info", "timestamp": "2026-07-04T12:28:35.800264Z"}
+{"ms": 757.6, "event": "v2v_latency", "mono_ns": 289259051430000, "level": "info", "timestamp": "2026-07-04T12:28:36.557752Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289259051505500, "level": "info", "timestamp": "2026-07-04T12:28:36.557821Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289259144107300, "level": "info", "timestamp": "2026-07-04T12:28:36.650429Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289259461099200, "level": "info", "timestamp": "2026-07-04T12:28:36.967421Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289259461351500, "level": "info", "timestamp": "2026-07-04T12:28:36.967668Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp3gha31_6\\u.wav", "event": "fake_audio_done", "mono_ns": 289259469621000, "level": "info", "timestamp": "2026-07-04T12:28:36.975943Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289259479679900, "level": "info", "timestamp": "2026-07-04T12:28:36.986003Z"}
+{"addressed": 0.7, "action": "respond", "reason": "direct prompt (fast gate)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289259479888900, "level": "info", "timestamp": "2026-07-04T12:28:36.986205Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289259479965000, "level": "info", "timestamp": "2026-07-04T12:28:36.986281Z"}
+{"ms": 19.0, "event": "v2v_latency", "mono_ns": 289259498855700, "level": "info", "timestamp": "2026-07-04T12:28:37.005179Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289259499155400, "level": "info", "timestamp": "2026-07-04T12:28:37.005473Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289315186182500, "level": "info", "timestamp": "2026-07-04T12:29:32.692504Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289315187440600, "level": "info", "timestamp": "2026-07-04T12:29:32.693761Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289315187509900, "level": "info", "timestamp": "2026-07-04T12:29:32.693826Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289315189190400, "level": "info", "timestamp": "2026-07-04T12:29:32.695507Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289315189227600, "level": "info", "timestamp": "2026-07-04T12:29:32.695543Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289315191095400, "level": "warning", "timestamp": "2026-07-04T12:29:32.697413Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289315191208900, "level": "warning", "timestamp": "2026-07-04T12:29:32.697525Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289315212185400, "level": "info", "timestamp": "2026-07-04T12:29:32.718506Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289316553765700, "level": "info", "timestamp": "2026-07-04T12:29:34.060088Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289317193514900, "level": "info", "timestamp": "2026-07-04T12:29:34.699839Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289317193841300, "level": "info", "timestamp": "2026-07-04T12:29:34.700157Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpvilt0x1e\\u.wav", "event": "fake_audio_done", "mono_ns": 289317200136900, "level": "info", "timestamp": "2026-07-04T12:29:34.706457Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289317207649400, "level": "info", "timestamp": "2026-07-04T12:29:34.713970Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289317207879300, "level": "info", "timestamp": "2026-07-04T12:29:34.714195Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289317207933600, "level": "info", "timestamp": "2026-07-04T12:29:34.714250Z"}
+{"ms": 798.2, "event": "v2v_latency", "mono_ns": 289318005947300, "level": "info", "timestamp": "2026-07-04T12:29:35.512271Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289318006044500, "level": "info", "timestamp": "2026-07-04T12:29:35.512360Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289318111112000, "level": "info", "timestamp": "2026-07-04T12:29:35.617443Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289318422556300, "level": "info", "timestamp": "2026-07-04T12:29:35.928880Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289318422829300, "level": "info", "timestamp": "2026-07-04T12:29:35.929146Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpktctwa_p\\u.wav", "event": "fake_audio_done", "mono_ns": 289318432092100, "level": "info", "timestamp": "2026-07-04T12:29:35.938415Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289318440052600, "level": "info", "timestamp": "2026-07-04T12:29:35.946377Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289318440313200, "level": "info", "timestamp": "2026-07-04T12:29:35.946633Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 289318440379900, "level": "info", "timestamp": "2026-07-04T12:29:35.946696Z"}
+HTTP Request: HEAD https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.0.onnx "HTTP/1.1 302 Found"
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289334811756600, "level": "info", "timestamp": "2026-07-04T12:29:52.318098Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289425881394300, "level": "info", "timestamp": "2026-07-04T12:31:23.387720Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289425883761200, "level": "info", "timestamp": "2026-07-04T12:31:23.390084Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289425883898400, "level": "info", "timestamp": "2026-07-04T12:31:23.390215Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289425886990300, "level": "info", "timestamp": "2026-07-04T12:31:23.393314Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289425887071600, "level": "info", "timestamp": "2026-07-04T12:31:23.393388Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289425890920600, "level": "warning", "timestamp": "2026-07-04T12:31:23.397247Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289425891128500, "level": "warning", "timestamp": "2026-07-04T12:31:23.397445Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289425930245800, "level": "info", "timestamp": "2026-07-04T12:31:23.436569Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289428660320000, "level": "info", "timestamp": "2026-07-04T12:31:26.166648Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289429606084800, "level": "info", "timestamp": "2026-07-04T12:31:27.112410Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289429606439600, "level": "info", "timestamp": "2026-07-04T12:31:27.112756Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpysun_aqe\\u.wav", "event": "fake_audio_done", "mono_ns": 289429615934200, "level": "info", "timestamp": "2026-07-04T12:31:27.122258Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289429636352500, "level": "info", "timestamp": "2026-07-04T12:31:27.142676Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289429636607400, "level": "info", "timestamp": "2026-07-04T12:31:27.142924Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289429636714400, "level": "info", "timestamp": "2026-07-04T12:31:27.143031Z"}
+{"ms": 1490.5, "event": "v2v_latency", "mono_ns": 289431127077900, "level": "info", "timestamp": "2026-07-04T12:31:28.633417Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289431127320700, "level": "info", "timestamp": "2026-07-04T12:31:28.633639Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289431262958200, "level": "info", "timestamp": "2026-07-04T12:31:28.769288Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289431666568400, "level": "info", "timestamp": "2026-07-04T12:31:29.172894Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289431667009300, "level": "info", "timestamp": "2026-07-04T12:31:29.173326Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmpe49f9q3d\\u.wav", "event": "fake_audio_done", "mono_ns": 289431686329700, "level": "info", "timestamp": "2026-07-04T12:31:29.192657Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289431702112600, "level": "info", "timestamp": "2026-07-04T12:31:29.208435Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289431702556900, "level": "info", "timestamp": "2026-07-04T12:31:29.208874Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 289431702654400, "level": "info", "timestamp": "2026-07-04T12:31:29.208971Z"}
+HTTP Request: HEAD https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.0.onnx "HTTP/1.1 302 Found"
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289448822889100, "level": "info", "timestamp": "2026-07-04T12:31:46.329238Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289474525882200, "level": "info", "timestamp": "2026-07-04T12:32:12.032220Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289474528634200, "level": "info", "timestamp": "2026-07-04T12:32:12.034955Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289474528738200, "level": "info", "timestamp": "2026-07-04T12:32:12.035055Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289474532041100, "level": "info", "timestamp": "2026-07-04T12:32:12.038359Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289474532154600, "level": "info", "timestamp": "2026-07-04T12:32:12.038471Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289474536797600, "level": "warning", "timestamp": "2026-07-04T12:32:12.043117Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289474536970800, "level": "warning", "timestamp": "2026-07-04T12:32:12.043287Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289474588858000, "level": "info", "timestamp": "2026-07-04T12:32:12.095182Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289477372916300, "level": "info", "timestamp": "2026-07-04T12:32:14.879244Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289478425247800, "level": "info", "timestamp": "2026-07-04T12:32:15.931575Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289478425747500, "level": "info", "timestamp": "2026-07-04T12:32:15.932064Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp_fqxxntr\\u.wav", "event": "fake_audio_done", "mono_ns": 289478443223700, "level": "info", "timestamp": "2026-07-04T12:32:15.949543Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289478457706900, "level": "info", "timestamp": "2026-07-04T12:32:15.964030Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289478457940700, "level": "info", "timestamp": "2026-07-04T12:32:15.964257Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289478458219100, "level": "info", "timestamp": "2026-07-04T12:32:15.964538Z"}
+{"ms": 1418.6, "event": "v2v_latency", "mono_ns": 289479876515100, "level": "info", "timestamp": "2026-07-04T12:32:17.382837Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289479876626500, "level": "info", "timestamp": "2026-07-04T12:32:17.382943Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289480015297800, "level": "info", "timestamp": "2026-07-04T12:32:17.521630Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289480366743800, "level": "info", "timestamp": "2026-07-04T12:32:17.873069Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289480367092100, "level": "info", "timestamp": "2026-07-04T12:32:17.873409Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp0c_2eed2\\u.wav", "event": "fake_audio_done", "mono_ns": 289480384352200, "level": "info", "timestamp": "2026-07-04T12:32:17.890676Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289480402110800, "level": "info", "timestamp": "2026-07-04T12:32:17.908516Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289480402543500, "level": "info", "timestamp": "2026-07-04T12:32:17.908861Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 289480402644200, "level": "info", "timestamp": "2026-07-04T12:32:17.908961Z"}
+{"addressed": 0.2, "reason": "two humans", "text": "hey are you free tonight", "event": "turn_ignored", "mono_ns": 289534728027900, "level": "info", "timestamp": "2026-07-04T12:33:12.234353Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289534729306800, "level": "info", "timestamp": "2026-07-04T12:33:12.235626Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289534729377500, "level": "info", "timestamp": "2026-07-04T12:33:12.235693Z"}
+{"why": "barge_in", "heard": "Sure thing.", "event": "barge_in", "mono_ns": 289534731165200, "level": "info", "timestamp": "2026-07-04T12:33:12.237487Z"}
+{"state": "YIELDING", "event": "floor_state", "mono_ns": 289534731250100, "level": "info", "timestamp": "2026-07-04T12:33:12.237567Z"}
+{"err": "substring not found", "raw": "not json at all", "event": "gate_json_invalid", "mono_ns": 289534733259600, "level": "warning", "timestamp": "2026-07-04T12:33:12.239577Z"}
+{"err": "2 validation errors for GateSchema\naddressed_to_me\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/float_parsing\naction\n  Field required [type=missing, input_value={'addressed_to_me': 'high'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/missing", "raw": "{\"addressed_to_me\": \"high\"}", "event": "gate_json_invalid", "mono_ns": 289534733361400, "level": "warning", "timestamp": "2026-07-04T12:33:12.239677Z"}
+{"addressed": 0.9, "action": "respond", "reason": "precomputed", "text": "robot what time is it", "precomputed": true, "event": "gate_decision", "mono_ns": 289534758258200, "level": "info", "timestamp": "2026-07-04T12:33:12.264579Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289536315041000, "level": "info", "timestamp": "2026-07-04T12:33:13.821367Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289537021940100, "level": "info", "timestamp": "2026-07-04T12:33:14.528268Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289537022813700, "level": "info", "timestamp": "2026-07-04T12:33:14.529137Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmppjkkzodm\\u.wav", "event": "fake_audio_done", "mono_ns": 289537035900600, "level": "info", "timestamp": "2026-07-04T12:33:14.542226Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289537051489500, "level": "info", "timestamp": "2026-07-04T12:33:14.557814Z"}
+{"addressed": 0.9, "action": "respond", "reason": "wake-name (fast gate)", "text": "robot what time is it", "event": "gate_decision", "mono_ns": 289537052333100, "level": "info", "timestamp": "2026-07-04T12:33:14.558657Z"}
+{"state": "SPEAKING", "event": "floor_state", "mono_ns": 289537052493800, "level": "info", "timestamp": "2026-07-04T12:33:14.558810Z"}
+{"ms": 911.7, "event": "v2v_latency", "mono_ns": 289537963898400, "level": "info", "timestamp": "2026-07-04T12:33:15.470221Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289537964081800, "level": "info", "timestamp": "2026-07-04T12:33:15.470399Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289538083152400, "level": "info", "timestamp": "2026-07-04T12:33:15.589482Z"}
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289538377139200, "level": "info", "timestamp": "2026-07-04T12:33:15.883471Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289538377571000, "level": "info", "timestamp": "2026-07-04T12:33:15.883888Z"}
+{"wav": "C:\\Users\\nelson\\AppData\\Local\\Temp\\tmp4h8kivsj\\u.wav", "event": "fake_audio_done", "mono_ns": 289538387338000, "level": "info", "timestamp": "2026-07-04T12:33:15.893664Z"}
+{"confidence": 0.7, "infer_ms": 0.0, "model": "smart-turn-v3", "event": "turn_end", "mono_ns": 289538397736400, "level": "info", "timestamp": "2026-07-04T12:33:15.904061Z"}
+{"addressed": 0.4, "action": "continue_listening", "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "gate_decision", "mono_ns": 289538398012200, "level": "info", "timestamp": "2026-07-04T12:33:15.904330Z"}
+{"addressed": 0.4, "reason": "no signal (heuristic)", "text": "so anyway i told him it was fine", "event": "turn_ignored", "mono_ns": 289538398074100, "level": "info", "timestamp": "2026-07-04T12:33:15.904390Z"}
+{"provider": "cartesia", "event": "tts_provider", "mono_ns": 289661745806500, "level": "info", "timestamp": "2026-07-04T12:35:19.252136Z"}
+{"backend": "onnx", "event": "silero_loaded", "mono_ns": 289662931884700, "level": "info", "timestamp": "2026-07-04T12:35:20.438210Z"}
+HTTP Request: HEAD https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.0.onnx "HTTP/1.1 302 Found"
+{"providers": ["CPUExecutionProvider"], "event": "smart_turn_loaded", "mono_ns": 289663572813800, "level": "info", "timestamp": "2026-07-04T12:35:21.079138Z"}
+{"sr": 16000, "frame_ms": 20, "event": "mic_started", "mono_ns": 289663597927900, "level": "info", "timestamp": "2026-07-04T12:35:21.104251Z"}
+{"vision": true, "wav": false, "event": "started", "mono_ns": 289663598092600, "level": "info", "timestamp": "2026-07-04T12:35:21.104409Z"}
+{"state": "LISTENING", "event": "floor_state", "mono_ns": 289663626121300, "level": "info", "timestamp": "2026-07-04T12:35:21.132444Z"}
+generated new fontManager
+{"hit_rate": 0.0, "p50_ms": NaN, "turns": 0, "event": "metrics_report", "mono_ns": 289672906890700, "level": "info", "timestamp": "2026-07-04T12:35:30.413215Z"}

@@ -111,7 +111,7 @@ class Gate:
 
     def quick_addressed(self, text: str) -> bool:
         """Cheap local signal for buffered speculation/precomputed gating."""
-        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 5.0
+        recent_turn = (time.perf_counter() - self._robot_spoke_at) < settings.continuation_window_s
         return (
             self._has_wake_name(text)
             or self._gaze_on
@@ -120,7 +120,7 @@ class Gate:
         )
 
     def _fast_decision(self, text: str) -> GateDecision | None:
-        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 5.0
+        recent_turn = (time.perf_counter() - self._robot_spoke_at) < settings.continuation_window_s
         direct = self._looks_like_direct_prompt(text)
         if self._has_wake_name(text):
             return GateDecision(0.9, "respond", "wake-name (fast gate)")
@@ -199,7 +199,7 @@ class Gate:
         await asyncio.gather(gaze(), playback())
 
     def _no_signal(self, text: str) -> bool:
-        recent_turn = (time.perf_counter() - self._robot_spoke_at) < 5.0
+        recent_turn = (time.perf_counter() - self._robot_spoke_at) < settings.continuation_window_s
         return not (
             self._has_wake_name(text)
             or self._gaze_on
@@ -250,7 +250,7 @@ class Gate:
             )
             from .metrics import metrics
             metrics.add_usage(settings.gating_model, msg.usage)
-            return msg.content[0].text
+            return next((b.text for b in msg.content if b.type == "text"), None)
         except Exception as e:
             log.warning("haiku_error", err=str(e), attempt=attempt)
             return None
@@ -269,7 +269,7 @@ class Gate:
     def _heuristic(self, text: str) -> GateDecision:
         if self._has_wake_name(text):
             return GateDecision(0.9, "respond", "wake-name (heuristic)")
-        if (time.perf_counter() - self._robot_spoke_at) < 5.0:
+        if (time.perf_counter() - self._robot_spoke_at) < settings.continuation_window_s:
             return GateDecision(0.8, "respond", "continuation (heuristic)")
         if self._looks_like_direct_prompt(text):
             return GateDecision(0.65, "respond", "direct prompt (heuristic)")

@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     simultaneous_start_ms: int = 250
     addressed_cap_no_signal: float = 0.45
     addressed_respond_threshold: float = 0.5
+    continuation_window_s: float = 30.0  # treat user speech within this of robot's last utterance as a continuation
 
     # --- feature flags ---
     enable_vision: bool = False

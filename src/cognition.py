@@ -122,11 +122,19 @@ class ClauseAggregator:
 
 
 class _AnthropicStream:
-    """Wraps one streaming Claude call, pushing text deltas into a queue."""
+    """Wraps a streaming Claude call, pushing text deltas into a queue.
 
-    def __init__(self, ctx: Context, partial: str) -> None:
+    Tools are offered on every call, but only *executed* when execute_tools is
+    True (the finalize/regen path). A speculative call that wants a tool sets
+    needs_tools instead of running it — finalize then forces a miss so the real
+    turn regenerates and executes for real. Keeps side effects off guessed turns.
+    """
+
+    def __init__(self, ctx: Context, partial: str, execute_tools: bool = False) -> None:
         self.ctx = ctx
         self.partial = partial
+        self.execute_tools = execute_tools
+        self.needs_tools = False
         self.tokens: list[str] = []
         self.done = asyncio.Event()
         self._task: asyncio.Task | None = None
@@ -135,6 +143,7 @@ class _AnthropicStream:
         self._task = asyncio.create_task(self._run())
 
     async def _run(self) -> None:
+        from .tools import TOOLS, dispatch
         try:
             from anthropic import AsyncAnthropic
         except Exception as e:
@@ -147,17 +156,34 @@ class _AnthropicStream:
             self.done.set()
             return
         client = AsyncAnthropic(api_key=settings.deepseek_api_key, base_url="https://api.deepseek.com/anthropic") if settings.use_deepseek else AsyncAnthropic(api_key=settings.anthropic_api_key)
+        messages = self.ctx.message_blocks(self.partial)
         try:
-            async with client.messages.stream(
-                model=settings.cognition_model,
-                max_tokens=256,
-                system=self.ctx.system_blocks(),
-                messages=self.ctx.message_blocks(self.partial),
-            ) as stream:
-                async for text in stream.text_stream:
-                    self.tokens.append(text)
-                final = await stream.get_final_message()
-                metrics.add_usage(settings.cognition_model, final.usage)
+            while True:
+                async with client.messages.stream(
+                    model=settings.cognition_model,
+                    max_tokens=256,
+                    system=self.ctx.system_blocks(),
+                    messages=messages,
+                    tools=TOOLS,
+                ) as stream:
+                    async for text in stream.text_stream:
+                        self.tokens.append(text)
+                    final = await stream.get_final_message()
+                    metrics.add_usage(settings.cognition_model, final.usage)
+                if final.stop_reason != "tool_use":
+                    break
+                if not self.execute_tools:
+                    self.needs_tools = True  # let finalize regen + execute
+                    break
+                results = []
+                for block in final.content:
+                    if getattr(block, "type", None) == "tool_use":
+                        out = await dispatch(block.name, block.input or {})
+                        log.info("tool_call", tool=block.name, input=block.input)
+                        results.append({"type": "tool_result",
+                                        "tool_use_id": block.id, "content": out})
+                messages.append({"role": "assistant", "content": final.content})
+                messages.append({"role": "user", "content": results})
         except asyncio.CancelledError:
             raise
         except Exception as e:
@@ -207,7 +233,8 @@ class Speculator:
         first_clause_sent = False
         first_deadline = time.perf_counter() + settings.first_clause_soft_flush_ms / 1000
         sim = similarity(self._spec_partial, final_text) if self._stream else 0.0
-        hit = self._stream is not None and sim >= settings.speculation_similarity_threshold
+        hit = (self._stream is not None and not self._stream.needs_tools
+               and sim >= settings.speculation_similarity_threshold)
 
         if hit:
             metrics.spec_hit()
@@ -220,7 +247,7 @@ class Speculator:
                 metrics.spec_miss(discarded)
                 log.info("speculation_miss", sim=round(sim, 3), final=final_text[:80])
             self.ctx.add_user(final_text)  # regen from the real turn
-            stream = _AnthropicStream(self.ctx, None)
+            stream = _AnthropicStream(self.ctx, None, execute_tools=True)
             stream.start()
 
         if hit:

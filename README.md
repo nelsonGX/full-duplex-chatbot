@@ -36,6 +36,44 @@ Smart Turn):
 uv pip install torch --index-url https://download.pytorch.org/whl/cu124
 ```
 
+### VAP (continuous turn-taking, optional)
+
+[Voice Activity Projection](https://arxiv.org/abs/2401.04868) predicts the user
+*yielding the floor* continuously (~20 Hz), before the silence Smart Turn waits
+for — so the robot takes its turn with more human-like timing. It's off by
+default because it's a manual install (no pip package):
+
+```powershell
+git clone https://github.com/inokoj/VAP-Realtime   # into the repo root
+uv pip install -e ./VAP-Realtime                    # package name: vap_realtime; CPU is fine
+```
+
+The pretrained weights ship in the clone under `VAP-Realtime/asset/`, which is
+where the config defaults point — so with the clone in place you only need:
+
+```
+ENABLE_VAP=1
+```
+
+(The library's own loader tries to fetch weights from HuggingFace, whose repo
+currently 404s; `src/vap.py` swaps in a local `torch.load` of `VAP_MODEL_PATH`.
+Override `VAP_MODEL_PATH` / `VAP_CPC_PATH` / `VAP_LANGUAGE` if you moved the
+clone or want the `jp`/`tri` checkpoints. `VAP_FRAME_RATE`/`VAP_CONTEXT_LEN_SEC`
+must match the checkpoint filename.) Inference is ~28 ms/step on CPU, ~13 ms on
+a CUDA GPU (50 ms budget at 20 Hz either way), run off the event loop via a
+thread. `VAP_DEVICE` is `auto` (uses the GPU when present); force with
+`cuda`/`cpu`. GPU needs a CUDA torch build — this repo pins one via
+`[[tool.uv.index]] pytorch-cu128` in `pyproject.toml`; switch that to the `cpu`
+index to revert. CPU already meets the realtime budget, so the GPU is optional.
+
+VAP emits on the same `turn.end` topic as Smart Turn, so nothing else changes;
+whichever fires first is used. **v1 covers turn-end during the user's turn**
+(the robot listens silently → VAP's listener channel is genuinely silent).
+VAP-driven *barge-in while the robot speaks* is deferred — it needs the robot's
+own audio aligned with the echo-guarded mic (the AEC problem v1 punts on); the
+300 ms VAD barge-in still handles that. If VAP or its weights are missing it
+logs `vap_unavailable` and the Smart Turn path runs unchanged.
+
 ## Run
 
 ```powershell
@@ -53,7 +91,7 @@ A latency + speculation report prints on exit; structured logs land in `logs/ses
 | Path | On device (fast) | Cloud |
 |---|---|---|
 | VAD | Silero (or energy fallback) | — |
-| Turn end | Smart Turn v3 (or silence baseline) | — |
+| Turn end | Smart Turn v3, or **VAP** continuous (or silence baseline) | — |
 | Addressee gate | — | Claude Haiku (heuristic fallback) |
 | Cognition | — | Claude Sonnet, streaming + prompt caching |
 | ASR | — | AssemblyAI (or ScriptedASR) |

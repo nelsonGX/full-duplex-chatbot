@@ -25,6 +25,7 @@ from .metrics import metrics
 from .tts import make_tts
 from .turn import TurnDetector
 from .vad import Vad
+from .vap import VapDetector
 from .vision import Vision
 
 log = get_logger("main")
@@ -407,6 +408,8 @@ async def amain() -> None:
 
     tasks.append(asyncio.create_task(vad.run()))
     tasks.append(asyncio.create_task(turn.run()))
+    if settings.enable_vap:
+        tasks.append(asyncio.create_task(VapDetector(bus).run()))
     tasks.append(asyncio.create_task(gate.run()))
     tasks.append(asyncio.create_task(floor.run()))
     tasks.append(asyncio.create_task(vision.run()))

@@ -44,6 +44,19 @@ class Settings(BaseSettings):
     addressed_respond_threshold: float = 0.5
     continuation_window_s: float = 30.0  # treat user speech within this of robot's last utterance as a continuation
 
+    # --- VAP (Voice Activity Projection) continuous turn-taking ---
+    # Off by default: needs inokoj/VAP-Realtime cloned + pip install -e . and its
+    # asset/*.pt weights. See README "VAP". Falls back to Smart Turn when absent.
+    enable_vap: bool = False
+    vap_mode: str = "vap"               # vap | vap_MC | bc | nod (this app uses "vap")
+    vap_language: str = "en"            # en | jp | tri — picks the checkpoint filename
+    vap_model_path: str = "VAP-Realtime/asset/vap/vap_state_dict_eng_20hz_2500msec.pt"
+    vap_cpc_path: str = "VAP-Realtime/asset/cpc/60k_epoch4-d0f474de.pt"
+    vap_device: str = "auto"            # auto -> cuda if available else cpu; or force "cuda"/"cpu"
+    vap_frame_rate: int = 20            # must match the checkpoint (…_20hz_… file)
+    vap_context_len_sec: float = 2.5    # must match the checkpoint (…_2500msec file)
+    vap_shift_threshold: float = 0.6    # p(user yields) to declare turn-end
+
     # --- feature flags ---
     enable_vision: bool = False
     self_echo_guard: bool = True

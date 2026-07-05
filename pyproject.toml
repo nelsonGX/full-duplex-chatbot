@@ -23,6 +23,7 @@ dependencies = [
     "opencv-python>=5.0.0.93",
     "mediapipe>=0.10.35",
     "zhconv>=1.4.3",
+    "maai",  # VAP-Realtime (local editable, see [tool.uv.sources]); brings its own torch/einops/cpc
 ]
 
 [project.optional-dependencies]
@@ -39,6 +40,19 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 duplex = "src.main:main"
+
+# GPU torch for VAP (RTX + recent driver). uv otherwise pulls the CPU wheel and
+# `uv run` re-syncs it, so pin the CUDA index here. Switch cu128 -> cpu index to revert.
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+# VAP-Realtime cloned into ./VAP-Realtime. Editable + a real dependency so
+# `uv sync` / `uv run` keep it installed instead of pruning it each time.
+maai = { path = "VAP-Realtime", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -189,6 +189,12 @@ class Gate:
                 assert isinstance(ev, PlaybackEvent)
                 if ev.kind == "finished":
                     self._robot_spoke_at = time.perf_counter()
+                    # Put the robot's own turn in the window so Haiku can see
+                    # "continuation after you just spoke" instead of judging the
+                    # user's reply in isolation as self-talk.
+                    if ev.words_spoken:
+                        self._window.append(
+                            (time.perf_counter(), f"{settings.robot_name}: {ev.words_spoken}"))
 
         await asyncio.gather(gaze(), playback())
 
@@ -235,7 +241,7 @@ class Gate:
             from anthropic import AsyncAnthropic
         except Exception:
             return None
-        client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+        client = AsyncAnthropic(api_key=settings.deepseek_api_key, base_url="https://api.deepseek.com/anthropic") if settings.use_deepseek else AsyncAnthropic(api_key=settings.anthropic_api_key)
         prompt = f"Recent events (<=30s):\n{self._window_text()}\n\nDecide for the last user line."
         try:
             msg = await client.messages.create(

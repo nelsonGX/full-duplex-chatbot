@@ -9,11 +9,13 @@ class Settings(BaseSettings):
 
     # --- API keys (all optional; system degrades without them) ---
     anthropic_api_key: str = ""
+    deepseek_api_key: str = ""
     assemblyai_api_key: str = ""
     cartesia_api_key: str = ""
 
     # --- models ---
-    cognition_model: str = "claude-sonnet-4-6"
+    use_deepseek: bool = False
+    cognition_model: str = "claude-opus-4-8"
     gating_model: str = "claude-haiku-4-5"
     cartesia_voice_id: str = "f8d7540d-80e2-46f3-8630-f04313b58e81"  # Cartesia default
     edge_tts_voice: str = "zh-TW-HsiaoChenNeural"

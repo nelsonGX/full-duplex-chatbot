@@ -142,11 +142,11 @@ class _AnthropicStream:
             self.tokens.append("(offline: cognition model unavailable)")
             self.done.set()
             return
-        if not settings.anthropic_api_key:
+        if not settings.anthropic_api_key and not settings.deepseek_api_key:
             self.tokens.append("I can't reach my language model right now.")
             self.done.set()
             return
-        client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+        client = AsyncAnthropic(api_key=settings.deepseek_api_key, base_url="https://api.deepseek.com/anthropic") if settings.use_deepseek else AsyncAnthropic(api_key=settings.anthropic_api_key)
         try:
             async with client.messages.stream(
                 model=settings.cognition_model,

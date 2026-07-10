@@ -36,16 +36,29 @@ def is_backchannel(text: str) -> bool:
     return t in _BACKCHANNELS
 
 
+_REALTIME_BYTES_PER_MS = 48
+
+
 class Floor:
     IDLE, LISTENING, PREPARING, SPEAKING, YIELDING = "IDLE", "LISTENING", "PREPARING", "SPEAKING", "YIELDING"
 
-    def __init__(self, bus: EventBus, ctx: Context, gate: Gate, speculator, tts: TTSProvider, player) -> None:
+    def __init__(
+        self,
+        bus: EventBus,
+        ctx: Context,
+        gate: Gate,
+        speculator,
+        tts: TTSProvider,
+        player,
+        realtime=None,
+    ) -> None:
         self.bus = bus
         self.ctx = ctx
         self.gate = gate
         self.spec = speculator
         self.tts = tts
         self.player = player
+        self.realtime = realtime
         self.state = self.IDLE
 
         # per-turn latches
@@ -62,6 +75,7 @@ class Floor:
         self._speak_started_at = 0.0
         self._spoken: list[str] = []
         self._turn_id = 0
+        self._realtime_played_ms = 0
 
     async def _set_state(self, s: str) -> None:
         if s != self.state:
@@ -93,7 +107,8 @@ class Floor:
             self._last_partial = ev.text
             if self.state in (self.LISTENING, self.PREPARING) and self.gate.quick_addressed(ev.text):
                 await self._set_state(self.PREPARING)
-                await self.spec.on_partial(ev.text)  # materiality-filtered inside
+                if self.realtime is None:
+                    await self.spec.on_partial(ev.text)  # materiality-filtered inside
 
     async def _on_final(self) -> None:
         async for ev in self.bus.subscribe(T.ASR_FINAL):
@@ -135,9 +150,11 @@ class Floor:
             log.info("turn_ignored", addressed=round(gate.addressed_to_me, 2),
                      reason=gate.reason, text=(self._final or "")[:60])
             await self.bus.publish(T.FLOOR_STATE, FloorState("LISTENING (heard, not addressed to me)"))
+            await self._discard_realtime_turn()
             self._reset_turn()
             return
         if gate.action in ("backchannel", "continue_listening"):
+            await self._discard_realtime_turn()
             self._reset_turn()
             return
 
@@ -153,6 +170,14 @@ class Floor:
         self._gate = None
         self._turn_ready = False
 
+    async def _discard_realtime_turn(self) -> None:
+        if self.realtime is None:
+            return
+        try:
+            await self.realtime.discard_turn()
+        except Exception as exc:
+            log.warning('realtime_discard_failed', err=str(exc))
+
     # ---- speaking ----
     async def _speak(self, final_text: str) -> None:
         await self._set_state(self.SPEAKING)
@@ -160,6 +185,15 @@ class Floor:
         self._spoken = []
         self._speak_started_at = time.perf_counter()
         self._turn_id += 1
+        self._realtime_played_ms = 0
+        if self.realtime is not None and await self._try_realtime(final_text):
+            heard = ' '.join(self._spoken)
+            self.ctx.add_assistant(heard, truncated=self._barge, heard=heard)
+            self._speak_task = None
+            self._barge = False
+            await self._set_state(self.LISTENING)
+            await self._maybe_speak()
+            return
         first = True
         try:
             finalize_start = time.perf_counter()
@@ -183,6 +217,48 @@ class Floor:
             self._barge = False
             await self._set_state(self.LISTENING)
             await self._maybe_speak()
+
+    async def _try_realtime(self, final_text: str) -> bool:
+        history_start = len(self.ctx.history)
+        self.ctx.add_user(final_text)
+        transcript: list[str] = []
+        played_bytes = 0
+        started = time.perf_counter()
+        first = True
+        try:
+            async for output in self.realtime.respond():
+                if output.transcript_delta:
+                    transcript.append(output.transcript_delta)
+                if not output.pcm:
+                    continue
+                if self._barge:
+                    break
+                fut = await self.player.play(output.pcm)
+                if first:
+                    metrics.record_phase(
+                        'realtime_to_first_audio',
+                        (time.perf_counter() - started) * 1000,
+                    )
+                    ms = metrics.measure_from('user_end')
+                    if ms is not None:
+                        metrics.record_v2v(ms)
+                    first = False
+                played = await fut
+                if not played:
+                    break
+                played_bytes += len(output.pcm)
+                self._realtime_played_ms = round(played_bytes / _REALTIME_BYTES_PER_MS)
+        except Exception as exc:
+            log.warning('realtime_turn_failed', err=str(exc), fallback='cascade')
+            if self._realtime_played_ms == 0:
+                del self.ctx.history[history_start:]
+                return False
+
+        heard = ''.join(transcript).strip()
+        if heard:
+            self._spoken.append(heard)
+            await self.bus.publish(T.SPEECH_CHUNK, SpeechChunk(heard, self._turn_id))
+        return True
 
     async def _play_clause(self, clause: str, first: bool) -> tuple[bool, bool]:
         """Stream one clause to playback. Returns (fully_played, first_flag)."""
@@ -242,3 +318,8 @@ class Floor:
         await self.bus.publish(T.BARGE_IN, BargeIn())
         await self._set_state(self.YIELDING)
         await self.player.cancel()  # current clause already finished; drop the rest
+        if self.realtime is not None:
+            try:
+                await self.realtime.cancel(self._realtime_played_ms)
+            except Exception as exc:
+                log.warning('realtime_cancel_failed', err=str(exc))

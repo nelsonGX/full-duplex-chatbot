@@ -13,12 +13,18 @@ class Settings(BaseSettings):
     assemblyai_api_key: str = ""
     cartesia_api_key: str = ""
 
+    openai_api_key: str = ''
+
     # --- models ---
     use_deepseek: bool = False
     cognition_model: str = "claude-opus-4-8"
     gating_model: str = "claude-haiku-4-5"
     cartesia_voice_id: str = "f8d7540d-80e2-46f3-8630-f04313b58e81"  # Cartesia default
     edge_tts_voice: str = "zh-TW-HsiaoChenNeural"
+
+    openai_realtime_model: str = 'gpt-realtime-2.1'
+    openai_realtime_voice: str = 'marin'
+    openai_realtime_reasoning_effort: str = 'low'
 
     # --- persona / addressing ---
     robot_name: str = "Robot"
@@ -59,8 +65,11 @@ class Settings(BaseSettings):
 
     # --- feature flags ---
     enable_vision: bool = False
+    enable_openai_realtime: bool = False
     self_echo_guard: bool = True
     self_echo_tail_ms: int = 200
+    openai_realtime_preroll_ms: int = 300
+    openai_realtime_connect_timeout_s: float = 10.0
 
     log_dir: str = "logs"
 

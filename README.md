@@ -86,6 +86,31 @@ uv run python -m src.main --no-tui           # plain logs
 (pairs with the `ScriptedASR` fake so you can drive the whole loop deterministically).
 A latency + speculation report prints on exit; structured logs land in `logs/session.jsonl`.
 
+### OpenAI Realtime backend (experimental)
+
+Set the following in `.env` to try native speech-to-speech generation:
+
+```dotenv
+OPENAI_API_KEY=your_api_key
+ENABLE_OPENAI_REALTIME=1
+OPENAI_REALTIME_MODEL=gpt-realtime-2.1
+OPENAI_REALTIME_VOICE=marin
+OPENAI_REALTIME_REASONING_EFFORT=low
+```
+
+This is intentionally a hybrid integration. Local VAD, Smart Turn/VAP, gaze,
+the addressee gate, and the floor controller still decide when the robot may
+speak. Realtime receives the microphone stream, but the app commits a turn and
+sends `response.create` only after the gate approves it. Ignored turns clear the
+remote input buffer. AssemblyAI is therefore still required for live partials
+and final transcripts in this version.
+
+Realtime output audio streams directly into the existing 24 kHz player. Tool
+calls use the same local dispatcher as the cascade. Barge-in sends both
+`response.cancel` and `conversation.item.truncate`; if the Realtime connection
+or response fails before playback starts, the turn falls back to Claude plus
+Cartesia/edge TTS. Disable the experiment with `ENABLE_OPENAI_REALTIME=0`.
+
 ## What runs where
 
 | Path | On device (fast) | Cloud |
@@ -96,6 +121,9 @@ A latency + speculation report prints on exit; structured logs land in `logs/ses
 | Cognition | — | Claude Sonnet, streaming + prompt caching |
 | ASR | — | AssemblyAI (or ScriptedASR) |
 | TTS | edge-tts fallback | Cartesia Sonic |
+
+With `ENABLE_OPENAI_REALTIME=1`, OpenAI Realtime replaces cognition and TTS for
+approved turns; the other paths remain unchanged.
 
 ## Tests
 

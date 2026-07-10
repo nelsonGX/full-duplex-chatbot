@@ -22,6 +22,7 @@ from .gate import Gate
 from .cognition import Speculator
 from .logging_setup import get_logger
 from .metrics import metrics
+from .realtime import OpenAIRealtime
 from .tts import make_tts
 from .turn import TurnDetector
 from .vad import Vad
@@ -377,7 +378,12 @@ async def amain() -> None:
     tts = make_tts()
     gate = Gate(bus)
     spec = Speculator(ctx)
-    floor = Floor(bus, ctx, gate, spec, tts, player)
+    realtime = (
+        OpenAIRealtime(bus)
+        if settings.enable_openai_realtime and settings.openai_api_key
+        else None
+    )
+    floor = Floor(bus, ctx, gate, spec, tts, player, realtime=realtime)
     vad = Vad(bus)
     turn = TurnDetector(bus)
     vision = Vision(bus)
@@ -389,6 +395,15 @@ async def amain() -> None:
     player_ok = await player.start()
     if not player_ok:
         print("  ! no audio output device — running muted (decisions still logged).")
+
+    if settings.enable_openai_realtime and not settings.openai_api_key:
+        print('  ! ENABLE_OPENAI_REALTIME=1 but OPENAI_API_KEY is missing; using cascade.')
+    if realtime is not None:
+        tasks.append(asyncio.create_task(realtime.run()))
+        if await realtime.wait_ready():
+            print(f'  OpenAI Realtime ready: {settings.openai_realtime_model}')
+        else:
+            print('  ! OpenAI Realtime not ready; turns will fall back to the cascade.')
 
     if args.wav:
         script = (args.script or "").split("|") if args.script else []
@@ -424,6 +439,9 @@ async def amain() -> None:
     except (KeyboardInterrupt, asyncio.CancelledError):
         pass
     finally:
+        if realtime is not None:
+            with contextlib.suppress(Exception):
+                await realtime.close()
         for t in tasks:
             t.cancel()
         with contextlib.suppress(Exception):
